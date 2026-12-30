@@ -1,0 +1,80 @@
+.mode.backupEntry{margin-bottom:0;position:relative}
+.backupEntry b{font-weight:400}
+.backupEntry i{margin-left:auto;color:#c3562b;background:#fff0e7;padding:3px 6px;font-size:11px;font-style:normal;border-radius:6px}
+.backupPrompt{margin-bottom:18px}
+.backupPrompt button{font-size:13px;color:#924322;background:#ffeddf;padding:10px 14px;border-radius:10px}
+#backupCenter{width:min(650px,94vw);max-height:92dvh;overscroll-behavior:contain;--leaf:#30775f;--sub:#68736f}
+.backupHead{padding:19px 26px;border-bottom:1px solid var(--border);position:sticky;z-index:1;top:0;background:white}
+.backupHead h2{font-size:19px}
+.backupHead h2 svg{color:var(--leaf)}
+.backupHead h2 span{font-size:12px;background:#f2f3f0;font-weight:400;color:var(--sub);border-radius:7px;line-height:24px;padding:0 8px}
+.backupBody{padding:22px 26px 18px}
+.backupBody small{display:block;color:var(--sub);line-height:1.65;font-size:12px;margin-top:3px}
+.backupBody h3{font-size:16px}
+.backupBody b{font-weight:600}
+.backupHero,.backupOrigin{border-radius:14px;background:#f0f7f3;padding:20px;color:#234c3d}
+.backupHero{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.backupHero .actions{gap:9px}
+.backupHero .primary{background:var(--leaf);box-shadow:none}
+.backupHero .primary:hover{background:#245943}
+.backupHero button{height:38px;font-size:13px;padding:0 14px}
+.backupHero p{width:100%;font-size:12px;margin:0;color:#526d61;line-height:1.7}
+.backupOrigin h3{overflow-wrap:anywhere}
+.usage,.backupExports{padding:21px 1px;border-bottom:1px solid var(--border)}
+.usageBar{border-radius:5px;display:flex;overflow:hidden;margin:13px 0;height:9px}
+.usageBar i,.usageKey span:before{background:#62ab8f}
+.usageBar i:nth-child(2),.usageKey span:nth-child(2):before{background:#ef9966}
+.usageBar i:nth-child(3),.usageKey span:nth-child(3):before{background:#7c99ca}
+.usageKey,.usageKey span,.exportRow,.backupReminder,.backupRecovery{display:flex;align-items:center}
+.usageKey{gap:6px 20px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.usageKey span:before{content:"";height:9px;width:9px;margin-right:6px;border-radius:50%}
+.usageKey .bad:before{display:none}
+.exportRow{gap:12px;margin:16px 0}
+.exportRow i{width:36px;height:36px;display:grid;place-items:center;background:#fff1e8;color:#df6c35;border-radius:10px}
+.exportRow+.exportRow i{color:#5c81ba;background:#eaf2ff}
+.exportRow div,.backupRecovery div{margin-right:auto}
+.exportRow .outline,.backupRecovery .outline{height:34px;font-size:13px;padding:0 12px}
+.csvBtn{color:var(--leaf);font-size:13px;padding:7px}
+.backupReminder,.backupRecovery{justify-content:space-between;gap:10px;padding-top:17px}
+.backupRecovery{margin-top:15px;border-top:1px solid var(--border)}
+.backupReminder select{font-size:13px;padding:8px 11px}
+.backupStatus:not(:empty){background:#f0f7f3;color:var(--leaf);font-size:13px;position:sticky;bottom:0;padding:12px 20px;line-height:1.6}
+#backupCenter .bad{color:#b5452d}
+.backupStatus.bad:not(:empty){background:#fff3ee}
+#backupCenter table{width:100%;border-collapse:collapse;margin:16px 0}
+#backupCenter th,#backupCenter td{font-size:13px;text-align:right;padding:10px 6px;border-bottom:1px solid var(--border);font-variant-numeric:tabular-nums}
+#backupCenter th{font-weight:500;color:var(--sub)}
+#backupCenter tr>:first-child{text-align:left}
+#backupCenter td:last-child{font-weight:600;color:var(--leaf)}
+.replaceWarning{background:#fff6ec;padding:16px;border-radius:12px;margin-top:18px;color:#884620}
+.replaceWarning p{font-size:13px;color:#80583b;margin:7px 0 12px}
+.replaceWarning label{cursor:pointer}
+#backupCenter button:disabled,#backupCenter[aria-busy] button{cursor:default;opacity:.5}
+@media(max-width:980px){
+ .backupEntry i{position:absolute;right:5px;top:4px;width:8px;height:8px;font-size:0;padding:0;background:var(--orange)}
+}
+@media(max-width:680px){
+ .backupEntry b{display:none}
+ .mode.backupEntry{width:26px;height:32px}
+ .backupEntry i{top:2px;right:0}
+ aside .bottom{gap:9px}
+ .backupHead{padding:14px 16px}
+ .backupBody{padding:15px}
+ .backupHero{padding:15px;gap:10px}
+ .backupHero .actions{width:100%}
+ .backupHero button{flex:1;padding:0 6px;gap:5px}
+ .usage,.backupExports{padding:16px 0}
+ .usageKey{gap:5px 12px}
+ .exportRow,.backupRecovery{gap:6px}
+ .exportRow i{display:none}
+ .exportRow .outline,.backupRecovery .outline{padding:0 8px;flex:none;gap:4px}
+ .backupRecovery .csvBtn{flex:none}
+ #backupCenter th,#backupCenter td{padding:9px 4px;font-size:12px}
+}
+@media(max-width:360px){
+ .brand{font-size:16px;gap:2px;letter-spacing:0}
+ .studyNav{margin-right:5px}
+ .exportRow .outline svg{display:none}
+ .backupBody small{font-size:11px}
+}
+

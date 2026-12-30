@@ -1,0 +1,98 @@
+.phoneNav{display:none}
+button.brand{justify-content:flex-start;text-align:left;flex:none}
+.appEntry{margin:0}
+.appEntry b{font-weight:400}
+.appEntry small{font-size:11px;color:var(--jade);margin-left:auto}
+#appPanel{width:min(445px,94vw);padding:22px 24px;max-height:88dvh;overscroll-behavior:contain}
+#appPanel p{font-size:14px;margin:14px 0}
+#appPanel small{display:block;line-height:1.75;margin-top:6px}
+#appPanel .primary{display:flex;justify-content:center;align-items:center;width:100%}
+.appBadge{display:flex;align-items:center;gap:15px;margin-top:17px;padding:16px;background:#edf5f1;border-radius:13px;color:var(--deep)}
+.appBadge img{border-radius:13px}
+.appBadge small{color:var(--jade)}
+.appBadge+.primary{margin-top:14px}
+.migration{margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+#appPanel .migration p{font-size:13px;color:var(--muted);margin:7px 0 12px}
+.moreLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.moreLinks button{justify-content:start;padding:13px 12px;gap:10px;border-radius:10px;background:#f5f8f6;color:#34514b}
+.moreLinks svg{color:#508075}
+.tileSteps{position:absolute;top:8px;right:50px;display:flex;gap:3px;z-index:4;background:white;border-radius:8px}
+.tileSteps button{width:34px;height:34px;color:var(--jade)}
+.grid-stack-item:first-child .tileSteps button:first-child,.grid-stack-item:last-child .tileSteps button:last-child{visibility:hidden}
+@media(max-width:980px){
+  button.brand{justify-content:center}
+  .appEntry small{display:none}
+}
+@media(max-width:820px){
+  .inside .toolCard{gap:3px;padding-block:7px}
+  .inside .toolCard .toolDrawing{max-height:80%}
+  .inside .toolCard .start{min-height:27px}
+  .inside .toolLinks,.inside .captureLinks{margin:0}
+  .arranging .grid-stack-item>.ui-resizable-se{width:34px;height:34px}
+  .move span{max-width:calc(100% - 142px);font-size:13px}
+  .editBar{top:env(safe-area-inset-top)}
+}
+@media(max-width:680px){
+  :root{--safeBottom:env(safe-area-inset-bottom,0px)}
+  body:has(dialog[open]){overflow:hidden}
+  body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .appEntry,aside nav,aside .studyNav{display:none}
+  .bottom{margin-left:auto}
+  aside{padding:env(safe-area-inset-top) 14px 0;align-items:center}
+  .brand:after{content:"";width:6px;height:6px;transform:rotate(45deg);border:solid #6d8380;border-width:0 1.4px 1.4px 0;margin:-2px 0 0 2px}
+  main{padding:14px 13px calc(86px + var(--safeBottom))}
+  .phoneNav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset:auto 0 0;z-index:10;background:white;border-top:1px solid var(--border);padding:4px 5px calc(4px + var(--safeBottom));box-shadow:0 -3px 16px #1e393405}
+  .phoneNav button{display:flex;flex-direction:column;height:55px;gap:4px;color:#677775;font-size:11px}
+  .phoneNav .current{color:var(--jade);font-weight:600}
+  .phoneNav .current svg{stroke-width:2.2}
+  .phoneNav .snapEntry{gap:2px;color:var(--jade)}
+  .snapEntry i{display:grid;place-items:center;width:43px;height:34px;border-radius:12px;color:white;background:var(--jade)}
+  .arranging .phoneNav{display:none}
+  #appPanel{margin:auto 0 0;width:100%;max-width:100%;border-radius:20px 20px 0 0;padding:18px 18px calc(20px + var(--safeBottom))}
+  #appPanel .icon,.mapHead .icon,.panelTop .icon,.capHeading .icon{width:36px;height:36px}
+  .moreLinks button{min-height:50px}
+  .task .check{position:relative}
+  .task .check:before{content:"";position:absolute;inset:-10px -5px}
+  #toast{bottom:calc(80px + var(--safeBottom));max-width:90vw;width:max-content}
+  #capture,#study,#review{width:100%;max-width:100%;max-height:calc(100dvh - env(safe-area-inset-top) - 8px);border-radius:18px 18px 0 0;margin:auto 0 0}
+  .capBottom,.reviewFooter,#study .pane{padding-bottom:calc(16px + var(--safeBottom))}
+  .capBottom .row,.capBottom .actions{flex-wrap:wrap;row-gap:8px}
+  .capBottom .primary,.capBottom .outline,.roleSwitch button,.editTools button{min-height:38px}
+  .capOptions .roleSwitch{flex:1}
+  .roleSwitch button{flex:1;white-space:nowrap;padding-inline:5px}
+  .mediaActions button{flex:1;max-width:165px;min-width:0}
+  #photoStrip button{flex-shrink:0}
+  #captureArea{padding:13px 10px}
+  #collector .capHeading{padding:10px 14px}
+  #collector .capBody{padding:12px 14px}
+  #capture .capOptions{margin-bottom:10px}
+  #study .panelTop{padding:9px}
+  #study .panelTop>div button{padding:9px 6px}
+  #study .panelTop>div{flex-wrap:nowrap}
+  .field textarea,.field input,#study textarea,#studySearch,#quick textarea,.mapField textarea{font-size:16px}
+  .editBar{position:sticky;top:0;padding-top:calc(12px + env(safe-area-inset-top))}
+  .quick textarea::placeholder{font-size:13px}
+}
+@media(max-width:780px),(max-height:530px) and (orientation:landscape){
+  #mindmap{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .mapHead{padding:8px 10px;gap:4px}
+  .mapCommands .primary{padding-inline:10px;gap:5px}
+  #nodeInfo{padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+  .mapCommands small,.mapTitle i{display:none}
+  .mapTitle select{max-width:42vw}
+  .nodeCommands button,.levelRow button{min-height:38px}
+  .mapTools{top:9px;left:8px;right:8px;gap:4px}
+  .mapFind{min-width:0}
+  .mapBottom{bottom:7px}
+  .mapNode .foldNode:before{content:"";position:absolute;inset:-5px}
+}
+@media(max-width:365px){
+  .mapCommands .primary svg,.mapFind svg{display:none}
+  .mapTitle select{max-width:39vw}
+  #study .panelTop>div button{padding-inline:4px;font-size:12px}
+  .capOptions label{width:100%;justify-content:space-between}
+  .capOptions select{flex:1}
+  .capBottom .danger{font-size:0}
+  .capBottom .danger[data-confirm]{font-size:11px}
+}
+@media print{.phoneNav,#appPanel{display:none}}

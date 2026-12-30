@@ -1,0 +1,80 @@
+.captureLinks,.roleSwitch,.mediaActions,.manual,.editTools,#photoStrip{display:flex;align-items:center;gap:12px}
+.captureLinks{gap:18px;flex-wrap:wrap}
+.captureLinks button+button{font-weight:500;color:#796c64}
+.captureLinks .start{white-space:nowrap}
+.captureLinks .start:hover{gap:6px}
+.errorFilters{margin:20px 0 10px}
+.manual{color:#686e73;margin:16px 0;gap:22px;font-size:13px}
+.mistakeRow{flex-wrap:nowrap}
+.entryOpen{flex:1;min-width:0;justify-content:flex-start;text-align:left;gap:14px}
+.entryOpen span{min-width:0;overflow-wrap:anywhere}
+.entryOpen strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:500;margin-top:3px}
+.entryOpen img{width:76px;height:57px;object-fit:cover;border:1px solid var(--border);border-radius:8px}
+#capture{width:min(610px,95vw);max-height:94dvh;scrollbar-width:thin;overscroll-behavior:contain}
+#collector .capHeading,.capBottom{position:sticky;background:white;padding:16px 24px;z-index:2}
+#collector .capHeading{top:0;border-bottom:1px solid var(--border)}
+.capHeading h2 svg{color:var(--orange)}
+.capBottom{bottom:0;border-top:1px solid var(--border)}
+.capBody{padding:20px 24px}
+.capOptions{margin-bottom:15px;flex-wrap:wrap}
+.capOptions label{color:#777;font-size:13px;gap:8px}
+.capOptions select{padding:7px 12px;color:var(--ink)}
+.roleSwitch{background:#f4f4f2;border-radius:11px;gap:3px;padding:4px}
+.roleSwitch button{border-radius:8px;padding:7px 14px;font-weight:500;font-size:13px;color:#686d72}
+.roleSwitch [aria-pressed=true]{background:white;color:#ce5127;box-shadow:0 1px 5px #31230c16}
+#captureArea{padding:25px 10px;background:#fff9f4;border:1px dashed #eac5aa;border-radius:14px;text-align:center}
+#captureArea small{font-size:12px;display:block;line-height:1.8;color:#927565;margin-top:13px}
+.mediaActions,.editTools,#cameraStage .actions{justify-content:center}
+.mediaActions button{min-height:45px;min-width:124px;background:white;border:1px solid #eaded5;border-radius:10px;font-weight:500}
+.mediaActions .takePicture{color:white;background:var(--orange);border-color:var(--orange)}
+.mediaActions .takePicture:hover{background:#da5729}
+#photoStrip{overflow:auto;gap:9px;scrollbar-width:thin}
+#photoStrip button{padding:2px;border-radius:9px;border:2px solid transparent;flex:none;margin:15px 0 10px}
+#photoStrip .active{border-color:var(--orange)}
+#photoStrip img{width:59px;height:44px;border-radius:6px;object-fit:cover}
+#cameraStage video{width:100%;max-height:42dvh;margin-bottom:12px;border-radius:12px;background:#282e32;min-height:150px}
+#photoEditor{background:#f5f5f3;border-radius:12px}
+.frame{position:relative;max-width:100%;width:fit-content;margin:auto;overflow:hidden}
+.frame canvas{display:block;position:static;width:auto;height:auto;max-width:100%;max-height:38dvh}
+.frame.cropping{cursor:crosshair;touch-action:none;user-select:none}
+.cropBox{position:absolute;box-shadow:0 0 0 1500px #1617198c;border:2px solid white;outline:1px solid #e46637;pointer-events:none}
+.editTools{padding:8px;gap:16px;flex-wrap:wrap}
+.editTools button{min-height:31px;font-size:13px;gap:5px;color:#515960}
+.editTools button:hover,.editTools .cropDone{color:#cd5127}
+.organizeFields{margin-top:20px}
+.organizeFields textarea{min-height:70px}
+#capStatus{color:#a84921;line-height:1.5;font-size:13px}
+#capStatus:not(:empty){margin-bottom:12px}
+#collector button:disabled{opacity:.55;cursor:progress}
+#collector .danger{font-size:13px;gap:5px}
+.practice .photoView{width:100%;display:flex;position:relative;margin:12px 0;border-radius:10px;overflow:hidden;background:white;cursor:zoom-in}
+.photoView svg{position:absolute;bottom:6px;right:6px;background:white;padding:5px;width:28px;height:28px;border-radius:50%}
+.photoView img{max-width:100%;max-height:44dvh;object-fit:contain}
+#fullImage{width:96vw;max-width:96vw;max-height:95dvh;background:#202020;overscroll-behavior:contain}
+#fullImage img{display:block;max-width:100%;max-height:94dvh;object-fit:contain;margin:auto;cursor:zoom-in}
+#fullImage img.zoomed{max-width:none;max-height:none;cursor:zoom-out}
+.exitZoom{position:fixed;top:4vh;right:5vw;background:white;border-radius:50%;width:37px;height:37px}
+@media(max-width:600px){
+  .pasteHint{display:none}
+  #collector .capHeading,.capBottom,.capBody{padding:14px}
+  #captureArea{padding:19px 8px}
+  .capOptions label{gap:5px}
+  .roleSwitch button{padding:7px 9px}
+  .capOptions select{padding:7px 5px}
+  .mediaActions button{min-width:105px}
+  .editTools{gap:6px 13px}
+  .editTools button{font-size:12px}
+  .capBottom .actions,.errorHead .actions{gap:5px}
+  .capBottom button,.errorHead button{font-size:12px}
+  .errorHead .primary,.errorHead .outline{padding:0 8px}
+  .entryOpen{gap:9px}
+  .entryOpen img{width:54px;height:47px}
+  .errorFilters button{font-size:12px}
+  .frame canvas{max-height:34dvh}
+}
+@media(max-width:360px){
+  #collector .capHeading,.capBottom,.capBody{padding:10px}
+  .roleSwitch button{padding:6px}
+  .capBottom .primary,.capBottom .outline{padding:0 7px}
+  .errorHead{flex-wrap:wrap}
+}

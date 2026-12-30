@@ -1,0 +1,44 @@
+{
+  "id": "./",
+  "name": "拾阶 · 学习工作台",
+  "short_name": "拾阶",
+  "description": "学习计划、思维导图、错题复习和个人成长记录",
+  "lang": "zh-CN",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#275f5a",
+  "background_color": "#f6f7f4",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-maskable.png",
+      "sizes": "512x512",
+      "purpose": "maskable",
+      "type": "image/png"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "拍照收题",
+      "url": "./?open=capture"
+    },
+    {
+      "name": "今日复习",
+      "url": "./?open=review"
+    },
+    {
+      "name": "思维导图",
+      "url": "./?open=map"
+    }
+  ]
+}
