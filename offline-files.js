@@ -1,4 +1,4 @@
-self.shellVersion="395af1b2cc234ffff6";
+self.shellVersion="12d691cb7f3717ac55";
 self.shellFiles=[
   "index.html",
   "manifest.webmanifest",
@@ -55,8 +55,8 @@ self.integrity={
   "review.css": "sha256-L4gpnzJW8n2UkS6LGEzohRRrXwiPDoFqYvhh7MSNSoc=",
   "analytics.css": "sha256-foq3fFIESEZ3Rc8FOk8BWrdLM7auFJC3v+3V31IfUZ0=",
   "backup.css": "sha256-J1v9MZcntJWaro3MqmLKHtnPmmP9hMoHBQftoKiGIWw=",
-  "jade.css": "sha256-8cfPF36qzWoWVZl5UneDYNsEVZr+TiJcTIQXne01P8U=",
-  "mobile.css": "sha256-MNzV8SY73YOc6x7WWhSpbikOCg9IttmhzSJx5i/QSYI=",
+  "jade.css": "sha256-DFxDW9QQpmHxc7iLAeiPT5NwPp1cen5vyUM3Om+lX0I=",
+  "mobile.css": "sha256-aiMlR7CjbjjsJddAAdiy+aMBjv2C5KjSr5ZWCco91vM=",
   "cloud.css": "sha256-XMvSH8wPdGs43Xv9A1CxNVr/KvOaze66mpquj+mFxng=",
   "icons.js": "sha256-BPBwjyPMvH2rwc0Li4CSyTtjUVCwvLw22rrAm89S190=",
   "starter.js": "sha256-81bDfpq3vbaRP1fruL0PWk0RtL58242cbuQtwAikA9Q=",
@@ -67,7 +67,7 @@ self.integrity={
   "dictionary.js": "sha256-oTQ2Zm6nbFgdQ31tG+w5DY8mp0gNJZdx67WAur232ZA=",
   "word-import.js": "sha256-WIon/7GJyirI0nNPzOPN1MgDbzw7N7jhIstJTRR/aYo=",
   "chapters.js": "sha256-53Mry5F0GrxJKzpHiU2g4hf8HgxZKKWSIV/FLu2OGEU=",
-  "study.js": "sha256-PIFPnPiWYeGH1M1rpwjGuYZqraUfmB2PkLsQRQV6nRc=",
+  "study.js": "sha256-6p4y61Zr1gLzdHN3sTuWmQYbdN3iOzERDj3Ww+5cS+U=",
   "capture.js": "sha256-k7ZtpwFVZCQiIcwlpcWmsMkEu65PKTSZCLj/091xUtg=",
   "desk.js": "sha256-Of/IEGnq94ybzzHQys/rY8JMhBBJsEu9G4Mmp0TF6mw=",
   "mindmap.js": "sha256-LtUM1uBApUNUoakqZHRyP8ZvZUBVoNQujkpQnY6z6zs=",

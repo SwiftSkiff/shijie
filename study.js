@@ -216,11 +216,12 @@ function showCard(){
   // 卡片正面只放问题，释义和答案在同一张卡里展开，自评按钮留在卡片下方。
   panel(kind,`<div class="row cardHead"><h2>${q?'错题重做':'单词学习'}</h2><small>本轮剩余 ${queue.length} ${q?'题':'词'}</small></div>
     <div class="practice ${q?'isError':'isWord'}">
-      <div class="flashCard">${front}<div class="answer" hidden>${back}</div></div>
+      <div class="flashCard"><div class="cardBody">${front}<div class="answer" hidden>${back}</div></div></div>
       <div class="flashActions">${studyBtn('reveal',q?'查看答案':'查看释义','primary')}
         <div class="gradeRow" hidden>${['不会','模糊','会'].map((label,i)=>studyBtn('grade',label,'',i)).join('')}</div>
       </div>
     </div>`);
+  studyPanel.classList.add('practiceMode');
   if(q)loadPhotoViews(studyPanel);
 }
 // Follow the original cuoti mastery.js and words study.js intervals.
