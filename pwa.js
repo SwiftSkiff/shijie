@@ -11,7 +11,7 @@ function phoneNavigation(){
   const item=i=>btn('nav',icons(nav[i][0],20)+'<span>'+['工作台','计划','复盘'][i]+'</span>',page===i?'current':'',i);
   return '<div class="phoneNav" role="navigation" aria-label="常用功能">'+item(0)+item(1)+
     btn('app-snap','<i>'+icons('camera',21)+'</i><span>收题</span>','snapEntry')+
-    item(2)+btn('app-more',icons('layers',20)+'<span>更多</span>',page>2?'current':'')+'</div>';
+    item(2)+btn('app-more',icons('layers',20)+'<span>更多</span>',(page>2?'current':'')+(cloud.attention()?' syncAlert':''))+'</div>';
 }
 function showAppSheet(title,body,kind){
   appPanel.dataset.panel=kind;
@@ -25,7 +25,7 @@ function moreTools(){
     [3,4,5].map(i=>link('nav',...nav[i],i)).join('')+
     link('review-open','calendar-clock','今日复习')+
     link('backup','database','数据管理')+link('app-info','download','安装与离线')+
-    link('cloud','cloud','账户与同步')+'</div>','more');
+    link('cloud','cloud','账户与同步<small data-sync>'+esc(cloud.status())+'</small>')+'</div>','more');
 }
 function showAppInfo(){
   const isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);

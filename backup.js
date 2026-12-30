@@ -39,6 +39,21 @@ function backupLayout(title,body){
   backupPanel.querySelector('.closeBackup').setAttribute('aria-label','关闭数据管理');
   backupPanel.scrollTop=0;
 }
+// Use the normal validated restore flow. Reading the guest space never changes it.
+async function previewGuest(){
+  if(!cloud.namespace()||store.mode!=='mine')return;
+  openBackup();
+  await runBackup(async()=>{
+    const guest=JSON.parse(localStorage.getItem('shijie-2028-v1'))?.mine;
+    if(!guest)throw new Error('本浏览器没有未登录时的个人资料。可从原设备导入完整备份。');
+    const db=await photoDatabase('');
+    try{
+      const blob=await studyArchive.pack(guest,'full','mine',
+        (i,n)=>backupStatus('正在读取原有照片 '+i+' / '+n),key=>readPhoto(key,false,db));
+      await inspectArchive(blob,'本浏览器未登录时的个人资料',true);
+    }finally{db.close();}
+  });
+}
 function openBackup(){
   backupPreview=null;
   const prefs=backupPrefs();
@@ -127,7 +142,7 @@ function incomingRows(local,source){
   const ids=new Set(local.map(row=>row.id));
   return source.filter(row=>!ids.has(row.id));
 }
-function previewArchive(archive,name){
+function previewArchive(archive,name,guest){
   const {content,kind,created,files}=archive;
   const full=kind==='full';
   const rows=[];
@@ -144,13 +159,15 @@ function previewArchive(archive,name){
   backupPreview=archive;
   backupLayout('导入预览',`
     <section class="backupOrigin"><h3>${esc(name)}</h3>
-      <small>${backupKinds[kind]} · ${backupTime(created)} · ${files.size} 张照片 · 校验通过</small></section>
-    <table><thead><tr><th>内容</th><th>本机</th><th>文件</th><th>同 ID</th><th>仅文件</th></tr></thead><tbody>${table}</tbody></table>
+      <small>${backupKinds[kind]} · ${backupTime(created)} · ${files.size} 张照片 · 校验通过</small>
+      ${guest?'<small>来源个人档案 · '+esc(content.name)+' · '+esc(content.edu)+'</small>':''}</section>
+    ${cloud.namespace()&&store.mode==='mine'?`<div class="replaceWarning"><b>确认后将同步至 ${esc(cloud.email())}</b><p>${guest?'仅复制个人模式，保留原始资料。请确认这些资料属于你。':''}其他设备也会收到此次${full?'替换':'导入'}，请先核对账号和内容。</p></div>`:''}
+    <table><thead><tr><th>内容</th><th>当前</th><th>导入</th><th>同 ID</th><th>新增</th></tr></thead><tbody>${table}</tbody></table>
     ${full?`<small>还包括 ${Object.keys(content.study.progress).length} 个单词进度、${Object.keys(content.study.annotations).length} 条章节批注、工作台布局和个人信息。</small>
       <div class="replaceWarning"><b>整份替换${backupMode()}的数据</b>
-      <p>表中有 ${onlyLocal} 条记录仅本机有，恢复后将移除。同 ID 的记录以备份为准。恢复前自动保留一份本机副本，覆盖上一次的副本。另一模式不受影响。</p>
+      <p>表中有 ${onlyLocal} 条记录仅当前空间有，恢复后将移除。同 ID 的记录以备份为准。恢复前自动保留一份本机副本，覆盖上一次的副本。另一模式不受影响。</p>
       ${archive.missing.size?'<p class="bad">本机已有 '+archive.missing.size+' 张照片丢失。副本仅保存可读内容，备份文件中的照片仍会正常恢复。</p>':''}
-      <label><input type="checkbox" id="allowReplace">我已核对备份，确认替换</label></div>`:
+      <label><input type="checkbox" id="allowReplace">我已核对资料，确认替换</label></div>`:
       `<p>只添加 ${additions} 条新记录。同 ID 的记录将跳过，保留本机内容和复习进度。${kind==='study'?'关联的导图与错题需在本机已有。':''}</p>`}
     <footer>${backupButton('back','返回','outline')}${backupButton('restore',full?'确认恢复':'合并导入','primary')}</footer>`);
   const submit=backupPanel.querySelector('[data-backup=restore]');
@@ -158,9 +175,10 @@ function previewArchive(archive,name){
   const confirm=backupPanel.querySelector('#allowReplace');
   if(confirm)confirm.onchange=()=>{submit.disabled=!confirm.checked;};
 }
-async function inspectArchive(file,name){
+async function inspectArchive(file,name,guest=false){
   backupStatus('正在校验备份文件…');
   const archive=await studyArchive.unpack(file,store.mode,(i,n)=>backupStatus('正在校验照片 '+i+' / '+n));
+  archive.guest=guest;
   archive.missing=new Set();
   if(archive.kind==='full'){
     backupStatus('正在检查本机照片…');
@@ -168,7 +186,7 @@ async function inspectArchive(file,name){
       if(!(await readPhoto(ref.key,true))?.size)archive.missing.add(ref.key);
     }
   }
-  previewArchive(archive,name);
+  previewArchive(archive,name,guest);
 }
 function rollbackProfile(missing){
   if(!missing.size)return data;
@@ -189,6 +207,7 @@ async function restoreArchive(){
   const mode=store.mode;
   const next=structuredClone(store);
   const additions=[],obsolete=[];
+  if(backupPreview.guest)next.backups[mode].guestCopied=true;
   const target=full?next[mode]=structuredClone(content):next[mode];
   let questions=[];
   if(full){

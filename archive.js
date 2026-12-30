@@ -116,13 +116,13 @@ const studyArchive=(()=>{
     if(kind==='errors')return {study:{mistakes:profile.study.mistakes}};
     return profile;
   }
-  async function pack(profile,kind,mode,progress){
+  async function pack(profile,kind,mode,progress,loadPhoto=readPhoto){
     const content=structuredClone(payload(profile,kind));
     validate(content,kind);
     const refs=photos(content),images=[],files=[];
     for(const ref of refs){
       progress?.(files.length+1,refs.length);
-      const blob=await readPhoto(ref.key).catch(()=>null);
+      const blob=await loadPhoto(ref.key).catch(()=>null);
       check(blob?.size,'有错题照片无法读取，请检查原图与浏览器存储权限');
       images.push({size:blob.size,hash:hex(await digest(await blob.arrayBuffer()))});
       files.push(blob);

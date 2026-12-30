@@ -18,9 +18,20 @@
 .cloudTotals b{display:block;font-size:20px;color:var(--ink);font-weight:600}
 #cloudNotice:not(:empty),.cloudWarning{padding:12px 14px;border-radius:9px;margin-top:12px;color:#815732;background:#f9f2e8;font-size:13px;line-height:1.7}
 .diffs article{overflow-wrap:anywhere;margin:10px 0;padding-top:10px}
-#cloudPanel .diffs p{font-size:13px;margin:5px 0}
+#cloudPanel .diffs strong{font-size:14px}
+.diffs label{display:flex;align-items:flex-start;gap:10px;margin:7px 0;padding:11px;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:14px;line-height:1.55}
+.diffs label:has(:checked){background:#edf6f1;border-color:var(--jade)}
+.diffs input[type=radio]{accent-color:var(--jade);width:17px;height:17px;flex:none;margin:3px 0 0}
+.diffs span{white-space:pre-wrap;max-height:12em;overflow:auto;min-width:0}
+.diffs span b{display:block;color:var(--jade);font-size:12px;margin-bottom:3px}
+.guestTransfer{border-block:1px solid var(--border);font-size:14px}
+#cloudPanel .guestTransfer small{margin:0 0 10px}
+.guestTransfer button{font-size:13px;margin-bottom:12px}
 #cloudPanel button:disabled{opacity:.55}
 .moreLinks [data-act=cloud]{grid-column:1/-1;background:var(--pale);color:var(--jade)}
+.moreLinks [data-sync]{margin-left:auto;font-size:12px}
+.phoneNav .syncAlert{position:relative}
+.phoneNav .syncAlert::after{content:"";position:absolute;width:7px;height:7px;top:6px;left:calc(50% + 9px);background:#bd633d;border:2px solid white;border-radius:50%}
 @media(max-width:1160px){.cloudEntry small{display:none}}
 @media(max-width:680px){
   .cloudEntry{display:none}

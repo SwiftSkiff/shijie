@@ -3,20 +3,23 @@ const capturePanel=document.querySelector('#capture');
 const viewer=document.querySelector('#fullImage');
 let collection;
 let database;
+function photoDatabase(namespace){
+  return new Promise((resolve,reject)=>{
+    const request=indexedDB.open('shijie-photos'+namespace,1);
+    request.onupgradeneeded=()=>request.result.createObjectStore('photos');
+    request.onerror=()=>reject(request.error);
+    request.onsuccess=()=>resolve(request.result);
+  });
+}
 function openPhotos(){
   if(!database){
-    database=new Promise((resolve,reject)=>{
-      const request=indexedDB.open('shijie-photos'+cloud.namespace(),1);
-      request.onupgradeneeded=()=>request.result.createObjectStore('photos');
-      request.onerror=()=>reject(request.error);
-      request.onsuccess=()=>resolve(request.result);
-    });
+    database=photoDatabase(cloud.namespace());
     database.catch(()=>{database=null;});
   }
   return database;
 }
-async function readPhoto(key,allowMissing=false){
-  const db=await openPhotos();
+async function readPhoto(key,allowMissing=false,source){
+  const db=source||await openPhotos();
   return new Promise((resolve,reject)=>{
     const read=db.transaction('photos').objectStore('photos').get(key);
     read.onsuccess=()=>read.result||allowMissing?resolve(read.result):reject(new Error('找不到本机图片'));
