@@ -1,4 +1,4 @@
-self.shellVersion="4f08adbe46702e65e2";
+self.shellVersion="c41ab1b3ac9f510d2e";
 self.shellFiles=[
   "index.html",
   "manifest.webmanifest",
@@ -43,7 +43,7 @@ self.shellFiles=[
   "cloud-peaks.webp"
 ];
 self.integrity={
-  "index.html": "sha256-fZbcqX+ldz9C/vQZs/cRpNSheoqqtEJtC3Owf26PzY4=",
+  "index.html": "sha256-7aESQXqDbtU+CD1X/FB+ehjpOiD2qjNbqavl+MNJePU=",
   "manifest.webmanifest": "sha256-On8fUBEF6hnZr+OQxXkmp0xZY3oog7A+9qAEi9FyGZA=",
   "icon-192.png": "sha256-KEnN1ASUhBDEqd8vXOBnvSj2uWumj10HHA/QpeCTXwE=",
   "icon-180.png": "sha256-r0jEaYtEHZshDQoxo8xP6WCWB3aJFcARA7XOiVQbmzo=",
@@ -52,7 +52,7 @@ self.integrity={
   "desk.css": "sha256-AU8zfnGkfRJS2Qnf6amOXOhOWP2TwZm0y/5Qgy+H3kI=",
   "capture.css": "sha256-ttYWYegddCmhkvvaflaWDMR/YWpZL3diUdntLb8EjuA=",
   "mindmap.css": "sha256-0dyq1GH8YS5IeXwLPHfrcm35DLTL8mOWScxfRb6Gm0M=",
-  "review.css": "sha256-L4gpnzJW8n2UkS6LGEzohRRrXwiPDoFqYvhh7MSNSoc=",
+  "review.css": "sha256-s7xlz2coYgfibEovsmeYZgv3VKfxL2Qhl/l5BeN0aoM=",
   "analytics.css": "sha256-foq3fFIESEZ3Rc8FOk8BWrdLM7auFJC3v+3V31IfUZ0=",
   "backup.css": "sha256-J1v9MZcntJWaro3MqmLKHtnPmmP9hMoHBQftoKiGIWw=",
   "jade.css": "sha256-DFxDW9QQpmHxc7iLAeiPT5NwPp1cen5vyUM3Om+lX0I=",
@@ -71,16 +71,16 @@ self.integrity={
   "capture.js": "sha256-Y2fnqQibTSlsl0DqsTl2RHwHdQsaz+bx139IMnsoy7E=",
   "desk.js": "sha256-Of/IEGnq94ybzzHQys/rY8JMhBBJsEu9G4Mmp0TF6mw=",
   "mindmap.js": "sha256-LtUM1uBApUNUoakqZHRyP8ZvZUBVoNQujkpQnY6z6zs=",
-  "review.js": "sha256-qxA48bjMuvULr2mKhVhLHMq9kKxmeeVdF5rgArIAq1E=",
+  "review.js": "sha256-BliDmhD+bQtwK4QUNRF4lPeCcrGjDEg1boRadAH23dE=",
   "analytics.js": "sha256-3/VPvePopCiIhhrHuiUZkhQS8iPXAB/L3nMNAdQmotI=",
-  "archive.js": "sha256-hHl76nKqBHXKNx3Q7EVspT80z45sVCKnjqtaZJS0964=",
-  "backup.js": "sha256-p8/PDbi8S7XTcM+msCrdiZdzseMhxlV+LccUFO1Yng4=",
+  "archive.js": "sha256-1M1vXr9z94qlR0hY5VAJFcAZZBmZUk7oXeJLqhhAS+M=",
+  "backup.js": "sha256-BYCcyMQYq9239WAxdqVZKc/uUEOE/+cR2xE4DrHqpo4=",
   "pwa.js": "sha256-fxstZ23k/N3XgM+CvuaXrFKMxFuXI/dXGeaI4bBuj8Q=",
   "vendor/supabase.js": "sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=",
   "cloud-config.js": "sha256-Evl7WGfjNGNx5LKYYOK+p68jhJyRrLpwmYIEWYw/q88=",
-  "sync-merge.js": "sha256-vC406irUPFGgSZafS8RQHlThyrpgQBTnfcls2veXgsg=",
-  "cloud.js": "sha256-+huiKxMAVzA+fNBLQc5E5Yt82pztrbP4KRpxHkjiJoM=",
-  "app.js": "sha256-mNdyhOBIO5aMrw2W+E06cImCXtGccB+OGzZ5O5W7nNY=",
+  "sync-merge.js": "sha256-ihxnUQc9Zfx4kJ1yniX4FISZigx9ib/UsJEd0Q47T3w=",
+  "cloud.js": "sha256-sM0L35M3ZEEIf6K3AoiFi6xQPKdQTODFx58usC1Gpv4=",
+  "app.js": "sha256-E90GKUivcpHncuMBVfxhnPWRUsJPr9AgTx+u8m+PQzI=",
   "icon-512.png": "sha256-1zR7/kU1ZFmVXjyll5ivCvKhsa0MQNOa73aMxyTOGw8=",
   "icon-maskable.png": "sha256-wD9eauaut+HePJgkv551OraqJRw5tJotROvlZkhM0oY=",
   "cloud-peaks.webp": "sha256-HC6IktRDmls+0Xmp14aW24FG+xWmdZaXrmVmyE03Xwk=",

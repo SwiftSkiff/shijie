@@ -98,7 +98,7 @@ function header() {
   const actions=[['task','新建任务'],['task','新建任务'],['note','写复盘'],['school','添加院校'],['item','添加经历'],['print','打印 / 保存 PDF']];
   const [action,title]=actions[page];
   return `<header><div><h1>${page?nav[page][1]:greeting+'，'+esc(data.name)+guideStar}</h1>
-  <div class="sub">${page?['','按日期安排任务，完成后记录实际用时','按任务日期统计，学习时长取自完成时登记的用时','按学院和专业比较，报名前核对当年招生目录','整理项目、获奖和实践经历，勾选后加入简历','根据勾选的经历生成，可编辑个人信息'][page]:today().slice(0,4)+'年'+shortDate(today())+'　星期'+days[weekday(today())]}</div></div>
+  <div class="sub">${page?['','按阶段安排学习，完成后记录实际用时','按任务日期统计，学习时长取自完成时登记的用时','按学院和专业比较，报名前核对当年招生目录','整理项目、获奖和实践经历，勾选后加入简历','根据勾选的经历生成，可编辑个人信息'][page]:today().slice(0,4)+'年'+shortDate(today())+'　星期'+days[weekday(today())]}</div></div>
   <div class="actions">${page===0?btn('custom',icons('sliders-horizontal',17)+'<span>编辑布局</span>','outline','','编辑布局'):''}
   ${page===1?btn('review-open',icons('rotate-ccw',16)+'今日复习','outline'):''}
   ${page===5?btn('settings',icons('pencil',16)+'个人信息','outline'):''}
@@ -112,10 +112,12 @@ function banner() {
 }
 function weekNav() {
   const start=monday(selected);
+  const loads=new Map();
+  if(page===1)for(const t of data.tasks)loads.set(t.day,(loads.get(t.day)||0)+t.minutes);
   return `<div class="weekNav">${iconBtn('prev','chevron-left','上一周')}${btn('today','今天','todayBtn')}${iconBtn('next','chevron-right','下一周')}</div>
     </div><div class="week">${Array.from(days,(d,i)=>{
       const date=shift(start,i);
-      return btn('date','<span>周'+d+'</span><b>'+Number(date.slice(-2))+'</b>',(date===selected?'selected ':'')+(date===today()?'current':''),date,date);
+      return btn('date','<span>周'+d+'</span><b>'+Number(date.slice(-2))+'</b>'+planner.strip(date,loads.get(date)||0),(date===selected?'selected ':'')+(date===today()?'current':''),date,date);
     }).join('')}</div>`;
 }
 const tasksOn=d=>data.tasks.filter(t=>t.day===d);
@@ -124,7 +126,7 @@ function plan(){
   const total=tasks.filter(t=>t.done).length;
   return `<section class="card plan">
     <div class="row"><h2>${selected===today()?'今日计划':shortDate(selected)+'计划'}<em>${total} / ${tasks.length}</em></h2>${weekNav()}
-    <div class="tasks">${tasks.map(t=>`
+    ${planner.dayInfo()}<div class="tasks">${tasks.map(t=>`
       <div class="task ${t.done?'done':''}">
       ${btn('check',t.done?icons('check',15):'','check',t.id,t.done?'取消完成':'标记完成')}
       ${btn('task','<span class="taskName">'+esc(t.title)+'</span><span class="tag c'+subjectIndex(t.subject)+'">'+esc(t.subject)+'</span><small>'+icons('clock-3',14)+t.minutes+' 分钟</small>','taskDetail',t.id)}
@@ -171,7 +173,7 @@ function resume(){
 function render(){
   destroyDesk();
   sidebar();
-  $('#app').innerHTML=header()+[home,plan,summary,schools,archive,resume][page]();
+  $('#app').innerHTML=header()+[home,planner.screen,summary,schools,archive,resume][page]();
   if(page===0&&!editing&&backupDue())$('#app header').insertAdjacentHTML('afterend',
     '<div class="backupPrompt">'+btn('backup',icons('database',16)+'已到备份时间，打开数据管理'+icons('chevron-right',15))+'</div>');
   if($('#quick'))$('#quick textarea').value=drafts[store.mode]||'';
@@ -235,9 +237,9 @@ function editor(kind,value,defaults={}) {
   if(kind==='note')fields=field('day','记录日期',t.day||selected,'date')+field('body','收获、疑问和下次安排',t.body,'textarea');
   if(kind==='item')fields=field('title','经历名称',t.title)+field('type','类别',t.type,['项目经历','竞赛获奖','校园实践','荣誉奖励','实习经历','其他'])+field('when','时间或来源',t.when)+field('body','个人贡献与成果',t.body,'textarea');
   if(kind==='school')fields=field('name','学校',t.name)+field('city','城市',t.city)+field('major','学院与专业',t.major)+field('exam','考试组合',t.exam,['22408','11408','12408','21408','其他 / 待定'])+field('body','统考名额、复试和就业信息',t.body,'textarea',true)+field('url','招生资料链接（可选）',t.url,'url',true);
-  if(kind==='task')fields+=taskResources(t)+studyLinks(t);
+  if(kind==='task')fields+=planner.meta(t)+taskResources(t)+studyLinks(t);
   dialog((old?'编辑':'新建')+labels[kind],fields,f=>{
-    if(kind==='task')f.minutes=Number(f.minutes);
+    if(kind==='task'){f.minutes=Number(f.minutes);planner.trackEdit(old,f);}
     if(f.day)selected=f.day;
     if(old)Object.assign(old,f);
     else list.unshift({id:id(),...f});
@@ -246,7 +248,7 @@ function editor(kind,value,defaults={}) {
 }
 function act(action,value) {
   switch(action){
-    case 'nav':page=Number(value);selected=today();window.scrollTo(0,0);break;
+    case 'nav':page=Number(value);selected=today();window.scrollTo(0,0);if(page===1)planner.rollover();break;
     case 'next':selected=shift(selected,7);break;
     case 'prev':selected=shift(selected,-7);break;
     case 'today':selected=today();break;
@@ -257,7 +259,12 @@ function act(action,value) {
     case 'close':return modal.close();
     case 'check':{
       const task=data.tasks.find(t=>t.id===value);
-      if(task.done){task.done=false;save('已取消完成');break;}
+      if(task.done){
+        task.done=false;
+        const goal=data.planner?.goals.find(g=>g.id===task.stageId);
+        if(goal&&!task.fixedDate)task.minutes=goal.minutes;
+        save('已取消完成');break;
+      }
       return dialog('完成任务','<p>'+esc(task.title)+'</p>'+field('minutes','实际用时（分钟）',task.minutes,'number')+field('body','复盘记录（可选）','','textarea',true),f=>{
         task.done=true;
         task.minutes=Number(f.minutes);
@@ -284,6 +291,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button[data-act]');
   if(!b)return;
   const {act:action,val}=b.dataset;
+  if(action.startsWith('stage-'))return planner.action(action.slice(6),val);
   if(action.startsWith('stats-'))return statsAction(action.slice(6),val);
   if(action.startsWith('review-'))return reviewAction(action.slice(7),val);
   if(action.startsWith('desk-'))return deskAction(action.slice(5),val);
@@ -333,6 +341,6 @@ async function bootWorkspace(){
   if(newWorkspace)seedReportExamples(store.demo);
   prepareBackup();
   reviewDate=today();
-  save();render();cloud.start();
+  save();planner.rollover();render();cloud.start();
 }
 const workspaceReady=bootWorkspace();

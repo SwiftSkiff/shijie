@@ -220,7 +220,12 @@ async function restoreArchive(){
     questions=target.study.mistakes;
     for(const ref of studyArchive.photos(data))obsolete.push(ref);
   }else if(kind==='study'){
-    for(const k of ['tasks','notes'])target[k]=incomingRows(data[k],content[k]).concat(target[k]);
+    for(const k of ['tasks','notes']){
+      const incoming=structuredClone(incomingRows(data[k],content[k]));
+      // A learning-record export does not carry stage settings. Import as manual tasks.
+      if(k==='tasks')for(const task of incoming){delete task.stageId;delete task.fixedDate;delete task.step;}
+      target[k]=incoming.concat(target[k]);
+    }
   }else{
     questions=structuredClone(incomingRows(data.study.mistakes,content.study.mistakes));
     target.study.mistakes=questions.concat(target.study.mistakes);

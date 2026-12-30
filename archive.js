@@ -41,10 +41,24 @@ const studyArchive=(()=>{
       for(const t of profile.tasks){
         check(day(t.day)&&str(t.title)&&str(t.subject)&&positive(t.minutes)&&(t.resource===undefined||str(t.resource)));
         check(t.done===undefined||typeof t.done==='boolean');
+        if(t.stageId!==undefined)check(identifier(t.stageId)&&positive(t.step)&&(t.fixedDate===undefined||typeof t.fixedDate==='boolean'));
+        if(t.missedDay!==undefined)check(day(t.missedDay));
       }
       for(const n of profile.notes)check(day(n.day)&&str(n.body));
     }
     if(kind==='study')return;
+    if(profile.planner!==undefined){
+      const p=profile.planner;
+      check(object(p)&&positive(p.limit)&&p.limit<=1440&&typeof p.auto==='boolean');
+      check(Array.isArray(p.breaks)&&p.breaks.every(day));
+      check(Array.isArray(p.off)&&p.off.every(n=>Number.isInteger(n)&&n>=0&&n<7));
+      const goals=unique(p.goals);
+      for(const g of p.goals){
+        check(str(g.title)&&str(g.subject)&&positive(g.minutes)&&g.minutes<=1440&&day(g.start)&&day(g.end));
+        check(g.end>=g.start&&dayDistance(g.start,g.end)<=730);
+      }
+      for(const t of profile.tasks)if(t.stageId)check(goals.has(t.stageId));
+    }
     const s=profile.study;
     check(object(s));
     unique(s.mistakes,v=>str(v)&&v.length>0);

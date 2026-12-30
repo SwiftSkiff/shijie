@@ -210,6 +210,7 @@ const cloud=(()=>{
         if(!ack){report('重新合并');changed(300);return;}
         await stageRemote(initial,initial,ack.revision,initial,false);
       }
+      if(!store.sync.dirty)planner.rollover();
       if(store.sync.dirty)changed(200);
       else report('已同步');
     }catch(e){report('待重试',message(e));}
@@ -220,7 +221,7 @@ const cloud=(()=>{
     if(store.mode!=='mine'||backupPrefs().guestCopied||!store.sync.revision||store.sync.dirty||conflict||busy)return false;
     try{
       const source=JSON.parse(localStorage.getItem('shijie-2028-v1'))?.mine;
-      return source&&!!(source.tasks.length||source.notes.length||source.items.length||source.schools.length||
+      return source&&!!(source.planner||source.tasks.length||source.notes.length||source.items.length||source.schools.length||
         source.study.mistakes.length||Object.keys(source.study.progress).length||Object.keys(source.study.annotations).length||
         Object.keys(source.study.customWords).length||source.maps.length>1||source.maps[0].nodes.length>5||
         source.desk.cards.some(c=>customKinds.includes(c.kind))||source.contact||source.name!=='同学');

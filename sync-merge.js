@@ -8,10 +8,10 @@ const spaceMerge=(()=>{
     const keys=Object.keys(a);
     return keys.length===Object.keys(b).length&&keys.every(k=>Object.hasOwn(b,k)&&equal(a[k],b[k]));
   }
-  const rows=new Set(['tasks','notes','schools','items','maps','nodes','mistakes']);
-  const title={tasks:'学习计划',notes:'复盘',schools:'院校',items:'经历',maps:'导图',nodes:'节点',study:'学习资料',mistakes:'错题',desk:'工作台',review:'复习安排',annotations:'章节批注',progress:'单词进度',customWords:'词表'};
+  const rows=new Set(['tasks','notes','schools','items','maps','nodes','mistakes','goals']);
+  const title={planner:'学习节奏',goals:'阶段目标',tasks:'学习计划',notes:'复盘',schools:'院校',items:'经历',maps:'导图',nodes:'节点',study:'学习资料',mistakes:'错题',desk:'工作台',review:'复习安排',annotations:'章节批注',progress:'单词进度',customWords:'词表'};
   const preview=x=>x===undefined?'已删除':String(x?.title||x?.question||x?.body||x?.name||(typeof x==='object'?JSON.stringify(x):x)).slice(0,90);
-  const fields={title:'标题',body:'正文',name:'名称',day:'日期',minutes:'分钟',subject:'科目',question:'题目',correctAnswer:'答案',explanation:'解析',note:'笔记',cue:'提示',level:'掌握程度',goal:'目标日期',contact:'联系方式',edu:'学历',lastRating:'上次评分',nextReview:'下次复习',nextReviewAt:'下次复习',reps:'复习次数',streak:'连续答对',reviewStreak:'连续答对',photos:'照片'};
+  const fields={limit:'每日学习上限',auto:'自动顺延',off:'固定休息日',breaks:'临时休息日',start:'开始日',end:'截止日',title:'标题',body:'正文',name:'名称',day:'日期',minutes:'分钟',subject:'科目',question:'题目',correctAnswer:'答案',explanation:'解析',note:'笔记',cue:'提示',level:'掌握程度',goal:'目标日期',contact:'联系方式',edu:'学历',lastRating:'上次评分',nextReview:'下次复习',nextReviewAt:'下次复习',reps:'复习次数',streak:'连续答对',reviewStreak:'连续答对',photos:'照片'};
   function describe(value,key){
     if(value===undefined)return '已删除';
     if(key==='desk'&&value.cards)return value.cards.map(card=>card.title+' ('+card.x+','+card.y+' · '+card.w+'×'+card.h+')').join(' / ');
@@ -39,6 +39,7 @@ const spaceMerge=(()=>{
         }
       }
       // Layout coordinates and the active tree must remain internally consistent.
+      if(key==='planner'&&a===undefined)a={limit:180,off:[6],breaks:[],auto:true,goals:[]};
       if(key==='practiceDays'&&a===undefined)a={};
       if(object(a)&&object(b)&&object(c)&&!['desk','review'].includes(key)){
         const keys=new Set([...Object.keys(a),...Object.keys(b),...Object.keys(c)]);

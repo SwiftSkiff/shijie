@@ -77,3 +77,86 @@
   .reviewLine{gap:8px}
   .reviewName h3{font-size:14px}
 }
+
+/* Stage planning */
+.stageGrid{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(296px,1fr);gap:18px;align-items:start;grid-template-rows:auto 1fr}
+.stageGrid .plan{grid-area:1/1/3/2;min-width:0}
+.stageGrid .stageGoals,.stageGrid .stageReport{min-width:0;grid-column:2;padding:21px 22px}
+.stageGrid .stageGoals{border-top:2px solid #9bb7ac;background:linear-gradient(158deg,#f1f7f3,white 64%)}
+.stageGrid .stageGoals h2,.stageGrid .stageReport h2{display:flex;align-items:center;gap:9px;font:700 17px var(--serif)}
+.stageGoals h2 svg{color:var(--gold)}
+.stageGrid .stageGoals button,.stageReport button,.stageGrid .dayInfo button{color:var(--jade);font-size:13px;gap:4px;min-height:30px;flex-shrink:0}
+.stageGrid .stageAdd{background:var(--jade);color:white!important;padding:6px 10px;border-radius:7px}
+.stageGrid .stageGoals button:hover,.stageReport button:hover,.dayInfo button:hover{text-decoration:underline;text-underline-offset:4px}
+.stageGrid .stageIntro,.stageReport p,#stagePanel p{color:#576e68;font-size:14px;line-height:1.8;margin:15px 0}
+.stageSettings,.stageReview{border-top:1px solid var(--border);margin-top:13px;padding-top:10px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.stageSettings button:first-child{color:#5d746f;font-size:12px;gap:7px}
+.stageGrid .goalRow{padding-top:13px;min-width:0}
+.stageGrid .goalRow+.goalRow{border-top:1px solid var(--border);margin-top:9px}
+.stageGrid .goalRow .goalName{font-size:15px;font-weight:600;color:var(--ink);min-width:0;flex-shrink:1;text-align:left;overflow-wrap:anywhere;gap:8px}
+.goalName svg{color:var(--muted);flex:none}
+.goalRow small,.stageReport small{color:var(--muted);font-size:12px;flex-shrink:0}
+.stageTrack,.dayLoad{display:block;overflow:hidden;border-radius:6px;background:#dce8e3;height:5px;margin:6px 0}
+.stageTrack i,.dayLoad i{display:block;height:100%;background:#56897a;border-radius:inherit}
+.stageGrid .week{gap:4px;margin:15px 0 0;padding-bottom:13px}
+.stageGrid .week button{height:89px;gap:4px;min-width:0;padding:4px 0}
+.stageGrid .week small{font-size:10px;color:inherit;white-space:nowrap}
+.stageGrid .dayLoad{height:3px;width:min(32px,75%);margin:2px 0}
+.stageGrid .selected .dayLoad{background:#ffffff40}
+.stageGrid .selected .dayLoad i{background:#ecf9ee}
+.stageGrid .week .dayLoad.heavy i{background:#c8914e}
+.stageGrid .dayInfo{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:#607870;padding-top:7px;gap:5px}
+.stageAlert{background:#faf3e8;padding:9px 12px;border-radius:8px;font-size:13px;margin-top:8px}
+.stageAlert,.stageGrid .over{color:#965a30!important}
+.stageAlert button{margin-left:5px}
+.stageNumbers{display:grid;grid-template-columns:repeat(3,1fr);margin:20px 0 14px;text-align:center}
+.stageNumbers span{font-size:12px;color:var(--muted)}
+.stageNumbers b{display:block;color:var(--jade);font-size:19px;margin-bottom:4px;font-weight:600}
+.stageNumbers span+span{border-left:1px solid var(--border)}
+#stagePanel{width:min(520px,94vw);padding:0;max-height:90dvh;overscroll-behavior:contain}
+#stageForm{padding:22px 25px 0}
+#stageForm h2{font:700 19px var(--serif)}
+#stageForm .field{margin-top:14px;min-width:0}
+#stageForm .field input:not([type=radio],[type=checkbox]),#stageForm textarea{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+#stageForm .stagePair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#stageForm summary{font-size:13px;margin-top:14px;cursor:pointer;color:var(--jade)}
+#stageForm footer{display:flex;align-items:center;justify-content:flex-end;gap:9px;position:sticky;bottom:0;background:white;padding:16px 0;z-index:1}
+#stageForm footer .danger{margin-right:auto}
+#stageForm .primary:disabled{opacity:.45;cursor:default}
+#stagePreview{margin-top:15px;font-size:13px;line-height:1.6;color:var(--jade);background:#f2f7f4;padding:13px 15px;border-radius:9px}
+#stagePreview.blocked{background:#fff4e6;color:#885225}
+#stagePreview ol{margin:9px 0;padding:0;list-style:none;max-height:155px;overflow:auto}
+#stagePreview li{display:flex;align-items:baseline;gap:9px;padding:4px 0}
+#stagePreview li time,#stagePreview li small{flex-shrink:0;font-size:12px}
+#stagePreview li span{overflow-wrap:anywhere;flex:1}
+#stagePreview>small{display:block;margin-top:5px}
+.stageGrid .plan{scroll-margin-top:68px}
+#stagePreview small,.stageCheck+small{color:var(--muted);font-size:12px}
+.stageDays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.stageDays label{position:relative;cursor:pointer}
+.stageDays input{position:absolute;opacity:0;width:1px;height:1px}
+.stageDays span{display:block;text-align:center;padding:8px 0;border:1px solid var(--border);border-radius:7px}
+.stageDays input:checked+span{color:white;background:var(--jade);border-color:var(--jade)}
+.stageDays input:focus-visible+span{outline:2px solid var(--gold)}
+.stageCheck{display:flex;align-items:center;font-size:14px;gap:8px;margin:14px 0 3px}
+.stageCheck input[type=checkbox]{width:17px;height:17px;accent-color:var(--jade);margin:0}
+@media(max-width:1190px){
+ .stageGrid{display:flex;flex-direction:column;gap:14px}
+ .stageGrid>.card{width:100%}
+}
+@media(max-width:680px){
+ .stageGrid .stageGoals,.stageGrid .stageReport{padding:15px 16px}
+ .stageGrid .stageIntro{margin:10px 0;font-size:13px}
+ .stageGrid .stageSettings{margin-top:8px;padding-top:6px}
+ .stageGrid .week{gap:2px}
+ .stageGrid .week button{height:81px}
+ .stageGrid .week small{font-size:9px}
+ #stageForm{padding:16px 17px 0}
+ #stageForm .stagePair{gap:8px}
+ #stageForm input,#stageForm textarea{font-size:16px}
+ #stageForm input[type=date]{padding-inline:5px;font-size:14px}
+ #stageForm footer{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ #stageForm .primary,#stageForm .outline{padding-inline:12px}
+}
+
+.stageGrid>.card+.card{margin-top:0}
