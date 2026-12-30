@@ -33,10 +33,10 @@ function reviewId(kind,id){
   return 'review:'+kind+':'+id;
 }
 function reviewSubject(name){
-  if(/数学|高数|线代|概率/.test(name))return '数学';
-  if(/英语|英文/.test(name))return '英语';
-  if(/政治/.test(name))return '政治';
-  if(/408|计算机|操作系统|数据结构|专业课/.test(name))return '408';
+  if(subjects.includes(name))return name;
+  const found=subjectOf(name);
+  if(found)return found;
+  if(/408|计算机|专业课/.test(name))return '408';
   return '个人';
 }
 function dayDistance(day,now){
@@ -87,18 +87,21 @@ function buildReview(){
       due:localDate(new Date(q.nextReviewAt)),reason,priority:[4,9,6,1][q.lastRating||0]});
   }
   for(const book of data.maps){
-    const subject=book.nodes[0].title;
+    const byId=new Map(book.nodes.map(n=>[n.id,n]));
+    // 归属到根节点下一级的分支，408 拆成四门后按分支判断科目。
+    const branchOf=node=>{let n=node;while(n.parent&&byId.get(n.parent)?.parent)n=byId.get(n.parent);return n;};
     for(const node of book.nodes){
       const weak=node.links.some(k=>{
         const q=questions.get(k);
         return q?.lastRating<=2&&q.lastReview>(node.lastReview||'');
       });
       if(!node.level&&!weak&&node.lastReview!==now&&!planned.has(reviewId('node',node.id)))continue;
-      const reason=[subject,levels[node.level]];
+      const branch=branchOf(node);
+      const reason=[branch.title,levels[node.level]];
       if(weak)reason.push('关联错题仍有困难');
       if(node.lastReview&&node.lastReview!==now)reason.push(dayDistance(node.lastReview,now)+' 天前复习');
       const due=node.nextReview||now;
-      include({kind:'node',source:node,subject:reviewSubject(subject),title:node.title,
+      include({kind:'node',source:node,subject:reviewSubject(branch.title),title:node.title,
         due:weak&&due>now?now:due,reason,priority:weak?12:[0,10,7,2][node.level]});
     }
   }

@@ -96,3 +96,26 @@ button.brand{justify-content:flex-start;text-align:left;flex:none}
   .capBottom .danger[data-confirm]{font-size:11px}
 }
 @media print{.phoneNav,#appPanel{display:none}}
+
+/* 手机端把列表行改成卡片，练习和笔记正文也收进卡片里 */
+@media(max-width:680px){
+  #results{display:grid;gap:10px;margin-top:14px}
+  #results>small{display:block;color:var(--muted);font-size:12px}
+  #results .entry{border:1px solid var(--border);border-radius:13px;padding:12px 14px;background:#fff;box-shadow:0 1px 4px #1633270d;gap:8px}
+  #results .entry:last-child{border-bottom:1px solid var(--border)}
+  #results .mapChip{justify-self:start;margin:0}
+  .entry>small{font-size:12px;color:var(--muted)}
+  .entryOpen img{width:64px;height:48px}
+  .reviewContents{display:grid;gap:10px}
+  .reviewRow{border:1px solid var(--border);border-radius:13px;padding:12px 14px;background:#fff;box-shadow:0 1px 4px #1633270d}
+  .reviewRow:last-child{border-bottom:1px solid var(--border)}
+  .extraTitle{margin:4px 0 0}
+  #study.reader .markdown{background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 15px;margin:14px 0}
+  #study .pane>.field{background:#fff;border:1px solid var(--border);border-radius:14px;padding:12px 14px}
+  .practice{min-height:min(50dvh,400px)}
+  .flashCard{padding:24px 18px}
+  .flashCard h1{font-size:34px}
+  .subjectChips{gap:6px}
+  .chip span{padding:6px 11px;font-size:12.5px}
+  .empty::before{width:78px;height:41px}
+}

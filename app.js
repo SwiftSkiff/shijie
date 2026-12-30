@@ -16,7 +16,14 @@ const monday = d=>shift(d,-weekday(d));
 const shortDate = d=>(+d.slice(5,7))+'月'+(+d.slice(8))+'日';
 const timeText = m=> (m>=60?Math.floor(m/60)+' 小时 ':'')+(m%60||!m?m%60+' 分钟':'');
 const links = [];
-const subjects = ['数学','英语','408','政治','个人'];
+const subjects = ['数学','英语','政治','数据结构','计算机组成原理','操作系统','计算机网络','个人'];
+// 408 拆成四门后，用关键词把旧记录和导图节点归到具体科目；认不出时保留原值。
+const subjectRules=[[/数学|高数|线代|概率|微积分|高等/,'数学'],[/英语|英文|单词|词汇|阅读|写作|翻译/,'英语'],[/政治|马原|史纲|毛中特|思修|时政/,'政治'],
+  [/数据结构|算法|二叉树|链表|栈|队列|排序|查找|哈希|图论/,'数据结构'],[/操作系统|进程|线程|死锁|文件系统|内存管理|调度/,'操作系统'],
+  [/组成原理|计算机组成|计组|CPU|指令|存储系统|Cache|缓存|总线/,'计算机组成原理'],[/计算机网络|网络|TCP|UDP|IP|路由|协议|HTTP/,'计算机网络']];
+const subjectOf=name=>subjectRules.find(([rule])=>rule.test(name||''))?.[1]||'';
+const subjectIndex=name=>{const i=subjects.indexOf(name);return i<0?subjects.length:i;};
+const is408=name=>/数据结构|组成原理|操作系统|计算机网络|408/.test(name||'');
 const nav = [['layout-dashboard','工作台'],['calendar-days','学习计划'],['notebook-pen','学习复盘'],['graduation-cap','择校对比'],['folder-open','经历库'],['file-user','我的简历']];
 function fresh() {
   const {name,edu,items}=starter;
@@ -29,15 +36,15 @@ function demo(){
     data.tasks.push({id:id(),day:shift(today(),offset),title,subject,minutes,done});
   }
   task(0,'高数 · 极限与连续基础练习','数学',90,false);
-  task(0,'计组 · 虚拟存储器与页表','408',60,false);
+  task(0,'计组 · 虚拟存储器与页表','计算机组成原理',60,false);
   task(0,'英语阅读精练 2 篇','英语',45,false);
   task(0,'复习考研核心词汇 50 词','英语',30,true);
   task(0,'线性代数 · 矩阵运算','数学',60,true);
   [210,150,255,180,300,225].forEach((m,i)=>{
     task(i-6,'高数基础练习','数学',m-90,true);
-    task(i-6,'数据结构习题','408',90,true);
+    task(i-6,'数据结构习题','数据结构',90,true);
   });
-  task(1,'计组 · 存储系统复习','408',60,false);
+  task(1,'计组 · 存储系统复习','计算机组成原理',60,false);
   task(2,'整理本周数学错题','数学',40,false);
   data.notes.push({id:id(),day:shift(today(),-1),body:'二叉树的递归遍历已经能独立写出，迭代版还会弄混入栈顺序。'});
   data.schools=[];
@@ -120,7 +127,7 @@ function plan(){
     <div class="tasks">${tasks.map(t=>`
       <div class="task ${t.done?'done':''}">
       ${btn('check',t.done?icons('check',15):'','check',t.id,t.done?'取消完成':'标记完成')}
-      ${btn('task','<span class="taskName">'+esc(t.title)+'</span><span class="tag c'+subjects.indexOf(t.subject)+'">'+esc(t.subject)+'</span><small>'+icons('clock-3',14)+t.minutes+' 分钟</small>','taskDetail',t.id)}
+      ${btn('task','<span class="taskName">'+esc(t.title)+'</span><span class="tag c'+subjectIndex(t.subject)+'">'+esc(t.subject)+'</span><small>'+icons('clock-3',14)+t.minutes+' 分钟</small>','taskDetail',t.id)}
       ${taskShortcut(t)}
       </div>`).join('')||'<p class="empty">这一天还没有安排。</p>'}</div>
     ${btn('task',icons('plus',17)+'添加任务','addLine')}</section>`;
@@ -171,6 +178,13 @@ function render(){
   if(page===0)mountDesk();
 }
 const modal=$('#modal');
+// 科目用胶囊按钮选择：手机上不再弹出占满屏幕的系统下拉框。
+function subjectChips(value){
+  const current=value||subjects[0];
+  const list=[...new Set([...subjects,current])];
+  return '<div class="field subjectField"><span>科目</span><div class="subjectChips" role="radiogroup" aria-label="科目">'+
+    list.map(name=>'<label class="chip c'+subjectIndex(name)+'"><input type="radio" name="subject" value="'+esc(name)+'" '+(name===current?'checked':'')+'><span>'+esc(name)+'</span></label>').join('')+'</div></div>';
+}
 function field(name,label,val='',type='text',optional=false) {
   const props='name="'+name+'" '+(optional?'':'required');
   let input;
@@ -205,7 +219,7 @@ function studyLinks(task) {
   const base='https://'+starter.github+'.github.io/study-notes/';
   const chapter=/虚拟存储|页表|TLB/i.test(task.title);
   const path=chapter?'chapter.html?course=co&ch=07':'course.html?id=co&tab=chapters';
-  return `<div id="resources" ${task.subject==='408'?'':'hidden'}>
+  return `<div id="resources" ${is408(task.subject)?'':'hidden'}>
     <small>我的复习笔记</small>
     <p><a href="${base+path}" target="_blank" rel="noreferrer">${chapter?'虚拟存储器':'计算机组成原理'} ↗</a>　
     <a href="${base}course.html?id=net&tab=chapters" target="_blank" rel="noreferrer">计算机网络 ↗</a></p>
@@ -217,7 +231,7 @@ function editor(kind,value,defaults={}) {
   const t=old||defaults;
   const labels={task:'任务',note:'复盘记录',school:'院校',item:'经历'};
   let fields='';
-  if(kind==='task') fields=field('title','任务名称',t.title)+field('day','计划日期',t.day||selected,'date')+field('subject','科目',t.subject,subjects)+field('minutes',t.done?'实际用时（分钟）':'预计用时（分钟）',t.minutes||45,'number');
+  if(kind==='task') fields=field('title','任务名称',t.title)+field('day','计划日期',t.day||selected,'date')+subjectChips(t.subject)+field('minutes',t.done?'实际用时（分钟）':'预计用时（分钟）',t.minutes||45,'number');
   if(kind==='note')fields=field('day','记录日期',t.day||selected,'date')+field('body','收获、疑问和下次安排',t.body,'textarea');
   if(kind==='item')fields=field('title','经历名称',t.title)+field('type','类别',t.type,['项目经历','竞赛获奖','校园实践','荣誉奖励','实习经历','其他'])+field('when','时间或来源',t.when)+field('body','个人贡献与成果',t.body,'textarea');
   if(kind==='school')fields=field('name','学校',t.name)+field('city','城市',t.city)+field('major','学院与专业',t.major)+field('exam','考试组合',t.exam,['22408','11408','12408','21408','其他 / 待定'])+field('body','统考名额、复试和就业信息',t.body,'textarea',true)+field('url','招生资料链接（可选）',t.url,'url',true);
@@ -280,7 +294,7 @@ document.addEventListener('input',e=>{
   if(e.target.matches('#quick textarea'))drafts[store.mode]=e.target.value;
 });
 document.addEventListener('change',e=>{
-  if(e.target.name==='subject'&&$('#resources'))$('#resources').hidden=e.target.value!=='408';
+  if(e.target.name==='subject'&&$('#resources'))$('#resources').hidden=!is408(e.target.value);
   if(e.target.id==='period'){period=Number(e.target.value);render();}
   if(e.target.dataset.pick){
     data.items.find(t=>t.id===e.target.dataset.pick).chosen=e.target.checked;

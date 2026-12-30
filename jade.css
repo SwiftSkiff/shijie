@@ -143,11 +143,17 @@ nav button.active svg{color:var(--jade)}
 .task .check{border-color:#bdc9c6;border-radius:5px}
 .task.done .check{border-color:#779b92;background:#779b92}
 .done .taskName{color:#84908d}
-.c0,.exam{background:#f8f1e7;color:#875f2d}
-.c1{background:#e9f3ef;color:#32695c}
-.c2{background:#edf2f7;color:#466987}
-.c3{background:#faeeef;color:#994e55}
-.c4{background:#f3eff6;color:#775d91}
+/* 科目配色取元素意象：岩、风、火、水、雷、草、冰、墨青；c8 留给旧记录里的「408」「专业课」。 */
+.c0{--accent:#8a6229;--tint:#f8f1e7;background:var(--tint);color:var(--accent)}
+.c1{--accent:#2f7a6c;--tint:#e8f3ef;background:var(--tint);color:var(--accent)}
+.c2{--accent:#a8483a;--tint:#faeeec;background:var(--tint);color:var(--accent)}
+.c3{--accent:#3f6d9c;--tint:#eaf1f8;background:var(--tint);color:var(--accent)}
+.c4{--accent:#6d55a0;--tint:#f1edf8;background:var(--tint);color:var(--accent)}
+.c5{--accent:#4f7c3b;--tint:#eef4e8;background:var(--tint);color:var(--accent)}
+.c6{--accent:#3b7a99;--tint:#e8f2f7;background:var(--tint);color:var(--accent)}
+.c7{--accent:#275f5a;--tint:#e7f0ed;background:var(--tint);color:var(--accent)}
+.c8{--accent:#69726f;--tint:#eff1ef;background:var(--tint);color:var(--accent)}
+.exam{background:#f8f1e7;color:#875f2d}
 .bar i{max-width:22px;width:50%;border-radius:4px 4px 1px 1px;background:#abcbc2}
 .last i,.bar:hover i{background:var(--jade)}
 .last span{color:var(--jade)}
@@ -213,3 +219,48 @@ nav button.active svg{color:var(--jade)}
 @media print{
   .paper h1,.paper h2{font-family:inherit;letter-spacing:normal}
 }
+
+/* ── 科目胶囊：手机上不再弹出占满屏幕的系统下拉框 ───────────── */
+.subjectField>span{color:#5c6b68}
+.subjectChips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative;display:inline-flex;background:none;color:inherit;cursor:pointer}
+.chip input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:13px;color:#4d5d5a;transition:border-color .15s,background .15s,color .15s}
+.chip span::before{content:"";width:6px;height:6px;flex:none;transform:rotate(45deg);background:var(--accent,#69726f);opacity:.85}
+.chip:hover span{border-color:#c3cfc9}
+.chip input:checked+span{border-color:var(--accent,#275f5a);background:var(--tint,#e7f0ed);color:var(--accent,#275f5a);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent,#275f5a)}
+.chip input:focus-visible+span{outline:2px solid var(--jade);outline-offset:2px}
+
+/* ── 练习卡牌：正面提问，释义和答案在同一张卡里展开 ─────────── */
+.practice{margin-top:14px;padding:0;background:none;border-radius:0;display:flex;flex-direction:column;gap:14px;min-height:min(56dvh,460px)}
+.flashCard{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;text-align:center;padding:30px 26px;background:#fff;border:1px solid #e6dfd0;border-radius:18px;box-shadow:0 10px 28px #1b3a3414,inset 0 0 0 1px #c3a2662b;overflow:hidden}
+.flashCard::before{content:"";position:absolute;right:-28px;top:-24px;width:136px;height:106px;background:var(--star) center/contain no-repeat;opacity:.16;pointer-events:none}
+.flashCard h1{font-family:var(--serif);font-size:42px;line-height:1.25;letter-spacing:.02em;margin:0;color:#203e3c}
+.flashCard h3{font-size:19px;line-height:1.75;margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.flashCard .cardTag{font-size:12px;letter-spacing:.1em;color:#9a8250}
+.flashCard .phonetic{margin:0;color:#7b8886;font-size:15px}
+.flashCard textarea{width:100%;text-align:left;margin:6px 0 0}
+.flashCard .photoView{width:100%}
+.flashCard .answer{width:100%;margin-top:8px;padding-top:16px;border-top:1px dashed #dcd4c2;text-align:left}
+.flashCard .answer b{display:block;font-size:12px;letter-spacing:.08em;color:#9a8250;margin-bottom:4px}
+.flashCard .answer p{margin:6px 0}
+.isError .flashCard{align-items:stretch;justify-content:flex-start;text-align:left}
+.flashActions{display:flex;flex-direction:column;gap:10px}
+.flashActions .primary{height:46px;border-radius:12px;font-size:15px}
+.gradeRow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gradeRow button{height:46px;border-radius:12px;border:1px solid var(--border);background:#fff;font-weight:500}
+.gradeRow button:nth-child(1){color:#a8483a;border-color:#eccfc9}
+.gradeRow button:nth-child(2){color:#96702f;border-color:#e8d9b8}
+.gradeRow button:nth-child(3){background:var(--jade);border-color:var(--jade);color:#fff}
+.gradeRow button:hover{background:#f3f6f4}
+.gradeRow button:nth-child(3):hover{background:var(--deep);color:#fff}
+
+/* ── 璃月意象：细金线、四芒星与云纹 ───────────────────── */
+:root{
+  --star:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath fill='%23b38d50' d='M13 2c1.3 8.4 3.3 10.4 11 12-7.7 1.6-9.7 3.6-11 12C11.7 17.6 9.7 15.6 2 14 9.7 12.4 11.7 10.4 13 2ZM28 0l1.2 4.7L34 6l-4.8 1.3L28 12l-1.2-4.7L22 6l4.8-1.3Z'/%3E%3C/svg%3E");
+  --cloud:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 92 48' fill='none' stroke='%23275f5a' stroke-width='1.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 38h48a9 9 0 0 0 1-18 14 14 0 0 0-26-4 11 11 0 0 0-21 5 8.5 8.5 0 0 0-2 17z'/%3E%3Cpath fill='%23b38d50' stroke='none' d='M64 8l1.7 4.6L70 14l-4.3 1.4L64 20l-1.7-4.6L58 14l4.3-1.4z'/%3E%3C/svg%3E");
+}
+.panelTop,.capHeading,.reviewHead{border-bottom-color:#e9dfc9}
+#study .pane h2::before,.reviewHead h2::before,#appPanel h2::before,#cloudPanel h2::before,#backupCenter h2::before{content:"";display:inline-block;vertical-align:middle;margin-right:8px;width:15px;height:12px;background:var(--star) center/contain no-repeat}
+.primary,.dailyReview .primary,.reviewFooter .primary,.mediaActions .takePicture{box-shadow:inset 0 0 0 1px #d8bd8640}
+.empty::before{content:"";display:block;width:92px;height:48px;margin:0 auto 12px;background:var(--cloud) center/contain no-repeat;opacity:.6}

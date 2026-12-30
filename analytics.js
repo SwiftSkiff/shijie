@@ -1,6 +1,6 @@
 let reportMode='week';
 let reasonMode='period';
-const subjectColors=['#bf9058','#48887c','#6489a1','#ad6f6a','#9984aa'];
+const subjectColors=['#b98a4a','#4a9d8f','#c25b45','#4a7fb5','#8a6bc0','#6a9b4e','#5fa3c4','#275f5a','#8b9491'];
 const statsBtn=(action,text,cls='',value='')=>btn('stats-'+action,text,cls,value);
 const percent=(n,total)=>total?Math.round(100*n/total)+'%':'—';
 const totalMinutes=tasks=>tasks.reduce((sum,t)=>sum+Number(t.minutes),0);
@@ -37,7 +37,7 @@ function seedReportExamples(profile){
     const day=shift(now,-i);
     profile.tasks.push({id:id(),day,subject:'数学',title:'高数基础练习',minutes:45+15*(i%6),done:true});
     const english=i%3===0;
-    profile.tasks.push({id:id(),day,subject:english?'英语':'408',title:english?'阅读训练':'数据结构习题',minutes:30+15*((i*7)%9),done:i%5!==0});
+    profile.tasks.push({id:id(),day,subject:english?'英语':'数据结构',title:english?'阅读训练':'数据结构习题',minutes:30+15*((i*7)%9),done:i%5!==0});
   }
   const branches=profile.maps[0].nodes.slice(1);
   [3,2,1].forEach((rating,i)=>{
@@ -75,10 +75,12 @@ function reportData(scope=reasonMode){
   const done=tasks.filter(t=>t.done);
   const minutes=totalMinutes(done);
   const active=new Set(done.map(t=>t.day)).size;
-  const subjectRows=subjects.map((name,i)=>{
+  // 旧记录里的「408」「专业课」等科目继续统计，避免拆科后历史时长消失。
+  const names=[...subjects,...new Set(tasks.map(t=>t.subject).filter(name=>!subjects.includes(name)))];
+  const subjectRows=names.map((name,i)=>{
     const items=tasks.filter(t=>t.subject===name);
     const finished=items.filter(t=>t.done);
-    return {name,color:subjectColors[i],items,minutes:totalMinutes(finished),count:finished.length};
+    return {name,color:subjectColors[i]||'#8b9491',items,minutes:totalMinutes(finished),count:finished.length};
   });
   const percentages=shares(subjectRows.map(s=>s.minutes));
   subjectRows.forEach((s,i)=>s.share=percentages[i]);

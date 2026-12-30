@@ -82,7 +82,9 @@ function collectMistake(value,organize=false,linkTo=null){
   const old=data.study.mistakes.find(q=>q.id===value);
   const q=old||{};
   const photos=(q.photos||[]).map(p=>({...p}));
-  const subject=q.subject||(linkTo&&mapBook().nodes[0].title.includes('408')?'408':data.study.lastSubject||'数学');
+  // 从导图收题时，优先按所在分支推断科目（408 已拆成四门）。
+  const branch=linkTo?(parents(linkTo)[1]||linkTo):null;
+  const subject=q.subject||(branch?subjectOf(branch.title)||subjectOf(linkTo.title):'')||data.study.lastSubject||'数学';
   collection={old,photos,role:'question',selected:0,organize,busy:false,stream:null,linkTo};
   const fields=field('question','题目或标题',q.question,'textarea',true)+field('correctAnswer','正确答案',q.correctAnswer,'textarea',true)+
     field('knowledgePoints','知识点（用逗号分隔）',q.knowledgePoints?.join('，'),'text',true)+
@@ -93,8 +95,8 @@ function collectMistake(value,organize=false,linkTo=null){
     <div class="row capHeading"><h2>${icons('camera',21)}${title}</h2>${capButton('close',icons('x'),'icon')}</div>
     <div class="capBody">
       ${linkTo?'<div class="captureOrigin">'+icons('workflow',16)+'关联到「'+esc(linkTo.title)+'」</div>':''}
-      <div class="row capOptions"><div class="roleSwitch">${capButton('question','题目图')}${capButton('answer','答案图')}</div>
-      <label>科目<select name="subject">${[...new Set([ ...subjects,'专业课',subject])].map(name=>'<option '+(subject===name?'selected':'')+'>'+esc(name)+'</option>').join('')}</select></label></div>
+      <div class="row capOptions"><div class="roleSwitch">${capButton('question','题目图')}${capButton('answer','答案图')}</div></div>
+      ${subjectChips(subject)}
       <div id="captureArea">
         <div class="mediaActions">${capButton('camera',icons('camera',20)+'拍照','takePicture')}${capButton('files',icons('images',19)+'选择图片','chooseImages')}</div>
         <small><span class="pasteHint">拖入图片或按 Ctrl + V 粘贴截图 · </span>多张图片归入同一道题</small>

@@ -7,7 +7,7 @@ function prepareStudy(profile,sample){
   const mistakes=sample?[
     ['数学','求极限：当 x 趋向 0 时，(1 − cos x) / x² 的值。','1/2','1 − cos x 与 x²/2 等价，不能直接代入。','极限'],
     ['英语','If I ____ you, I would take the offer.','were','与现在事实相反的虚拟语气。','虚拟语气'],
-    ['408','死锁产生的四个必要条件是什么？','互斥、占有并等待、不可抢占、循环等待。','破坏其中一个条件即可预防死锁。','操作系统']
+    ['操作系统','死锁产生的四个必要条件是什么？','互斥、占有并等待、不可抢占、循环等待。','破坏其中一个条件即可预防死锁。','死锁']
   ].map(([subject,question,correctAnswer,explanation,topic])=>({id:id(),subject,question,correctAnswer,explanation,knowledgePoints:[topic],difficulty:'中等',nextReviewAt:Date.now(),streak:0})):[];
   profile.study={mistakes,progress:{},book:'考研',finished:[],last:'',annotations:{},customWords:{}};
 }
@@ -209,12 +209,18 @@ function showCard(){
   }
   const current=queue[0];
   const q=kind==='errors'?data.study.mistakes.find(t=>t.id===current):null;
-  const front=q?`<small>${esc([q.subject,...q.knowledgePoints].filter(Boolean).join(' · '))}</small><h3>${esc(q.question)}</h3>${photoGroup(q,'question')}<textarea placeholder="写下自己的答案，再对照解析" aria-label="我的答案"></textarea>`:
-    `<h1>${esc(current)}</h1><p>${esc(dictionary[current]?.[2])}</p>`;
-  const back=q?`<b>正确答案</b><p>${esc(q.correctAnswer)}</p>${photoGroup(q,'answer')}${q.wrongAnswer?'<small>原错误答案</small><p>'+esc(q.wrongAnswer)+'</p>':''}<p>${esc([q.errorReason,q.explanation].filter(Boolean).join(' · '))}</p>`:esc(meaning(current));
-  panel(kind,`<div class="row"><h2>${q?'错题重做':'单词学习'}</h2><small>本轮剩余 ${queue.length} ${q?'题':'词'}</small></div>
-    <div class="practice">${front}${studyBtn('reveal',q?'查看答案':'查看释义','primary')}
-    <div class="answer" hidden>${back}<div class="filters">${['不会','模糊','会'].map((label,i)=>studyBtn('grade',label,'outline',i)).join('')}</div></div></div>`);
+  const front=q?`<small class="cardTag">${esc([q.subject,...q.knowledgePoints].filter(Boolean).join(' · '))}</small><h3>${esc(q.question)}</h3>${photoGroup(q,'question')}<textarea placeholder="写下自己的答案，再对照解析" aria-label="我的答案"></textarea>`:
+    `<small class="cardTag">${esc(data.study.book)}词汇</small><h1>${esc(current)}</h1>${dictionary[current]?.[2]?'<p class="phonetic">'+esc(dictionary[current][2])+'</p>':''}`;
+  const back=q?`<b>正确答案</b><p>${esc(q.correctAnswer)}</p>${photoGroup(q,'answer')}${q.wrongAnswer?'<small>原错误答案</small><p>'+esc(q.wrongAnswer)+'</p>':''}<p>${esc([q.errorReason,q.explanation].filter(Boolean).join(' · '))}</p>`:
+    `<b>释义</b><p>${esc(meaning(current))}</p>`;
+  // 卡片正面只放问题，释义和答案在同一张卡里展开，自评按钮留在卡片下方。
+  panel(kind,`<div class="row cardHead"><h2>${q?'错题重做':'单词学习'}</h2><small>本轮剩余 ${queue.length} ${q?'题':'词'}</small></div>
+    <div class="practice ${q?'isError':'isWord'}">
+      <div class="flashCard">${front}<div class="answer" hidden>${back}</div></div>
+      <div class="flashActions">${studyBtn('reveal',q?'查看答案':'查看释义','primary')}
+        <div class="gradeRow" hidden>${['不会','模糊','会'].map((label,i)=>studyBtn('grade',label,'',i)).join('')}</div>
+      </div>
+    </div>`);
   if(q)loadPhotoViews(studyPanel);
 }
 // Follow the original cuoti mastery.js and words study.js intervals.
@@ -248,7 +254,8 @@ function studyAction(action,value){
     case 'redo':return startRound('errors');
     case 'reveal':
       $('.practice [data-act="study-reveal"]').hidden=true;
-      $('.answer').hidden=false;
+      $('.practice .answer').hidden=false;
+      $('.practice .gradeRow').hidden=false;
       return;
     case 'grade':return grade(Number(value));
     case 'book':data.study.book=bookFilter=value;save();render();return wordsHome();
