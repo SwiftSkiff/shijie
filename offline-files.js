@@ -1,4 +1,4 @@
-self.shellVersion="12d691cb7f3717ac55";
+self.shellVersion="e3146eafcf8c2c8d85";
 self.shellFiles=[
   "index.html",
   "manifest.webmanifest",
@@ -56,7 +56,7 @@ self.integrity={
   "analytics.css": "sha256-foq3fFIESEZ3Rc8FOk8BWrdLM7auFJC3v+3V31IfUZ0=",
   "backup.css": "sha256-J1v9MZcntJWaro3MqmLKHtnPmmP9hMoHBQftoKiGIWw=",
   "jade.css": "sha256-DFxDW9QQpmHxc7iLAeiPT5NwPp1cen5vyUM3Om+lX0I=",
-  "mobile.css": "sha256-aiMlR7CjbjjsJddAAdiy+aMBjv2C5KjSr5ZWCco91vM=",
+  "mobile.css": "sha256-x3uAgvcymuxFJlsFkMyh9vIJrJXEMt5kUCvHmIKeeJs=",
   "cloud.css": "sha256-XMvSH8wPdGs43Xv9A1CxNVr/KvOaze66mpquj+mFxng=",
   "icons.js": "sha256-BPBwjyPMvH2rwc0Li4CSyTtjUVCwvLw22rrAm89S190=",
   "starter.js": "sha256-81bDfpq3vbaRP1fruL0PWk0RtL58242cbuQtwAikA9Q=",

@@ -130,3 +130,11 @@ button.brand{justify-content:flex-start;text-align:left;flex:none}
   #study.practiceMode .flashActions .primary,#study.practiceMode .gradeRow button{height:50px;border-radius:14px;font-size:15px}
   #study.practiceMode .cardHead h2{font-size:16px}
 }
+
+/* 手机端错题收集同样改成居中浮层，拍照、保存按钮不用够到屏幕最底 */
+@media(max-width:680px){
+  #capture{width:calc(100% - 16px);max-width:calc(100% - 16px);margin:calc(env(safe-area-inset-top) + 6dvh) auto auto;max-height:calc(100dvh - env(safe-area-inset-top) - 6dvh - 24px);border-radius:22px}
+  #capture .capBottom{padding-bottom:14px}
+  #capture .capBottom .primary,#capture .capBottom .outline{min-height:44px;border-radius:12px}
+  #capture .mediaActions button{min-height:48px}
+}
