@@ -1,4 +1,4 @@
-self.shellVersion="0e1feb14fcab7b33cf";
+self.shellVersion="083f6693b946a62420";
 self.shellFiles=[
   "index.html",
   "manifest.webmanifest",
@@ -35,5 +35,44 @@ self.shellFiles=[
   "app.js",
   "icon-512.png",
   "icon-maskable.png",
-  "cloud-peaks.png"
+  "cloud-peaks.webp"
 ];
+self.integrity={
+  "index.html": "sha256-kIncSbNkMlphqG/AwOxyjLzTGKTMy75g8ZzjENtB+jk=",
+  "manifest.webmanifest": "sha256-On8fUBEF6hnZr+OQxXkmp0xZY3oog7A+9qAEi9FyGZA=",
+  "icon-192.png": "sha256-KEnN1ASUhBDEqd8vXOBnvSj2uWumj10HHA/QpeCTXwE=",
+  "icon-180.png": "sha256-r0jEaYtEHZshDQoxo8xP6WCWB3aJFcARA7XOiVQbmzo=",
+  "vendor/gridstack.min.css": "sha256-9gDp+cvAQNKXSl2h+kGzzytdA7SGjE8m9qYBdfKXTVg=",
+  "style.css": "sha256-40e9dma74z0DZC4wOhHzt4Smo+EuBlihnlFaXg45bdk=",
+  "desk.css": "sha256-AU8zfnGkfRJS2Qnf6amOXOhOWP2TwZm0y/5Qgy+H3kI=",
+  "capture.css": "sha256-ttYWYegddCmhkvvaflaWDMR/YWpZL3diUdntLb8EjuA=",
+  "mindmap.css": "sha256-0dyq1GH8YS5IeXwLPHfrcm35DLTL8mOWScxfRb6Gm0M=",
+  "review.css": "sha256-L4gpnzJW8n2UkS6LGEzohRRrXwiPDoFqYvhh7MSNSoc=",
+  "analytics.css": "sha256-foq3fFIESEZ3Rc8FOk8BWrdLM7auFJC3v+3V31IfUZ0=",
+  "backup.css": "sha256-J1v9MZcntJWaro3MqmLKHtnPmmP9hMoHBQftoKiGIWw=",
+  "jade.css": "sha256-PD1tMWcQ3nCy4TyFykTStJqmXUOAXByVpojyQPSOcBY=",
+  "mobile.css": "sha256-Rf29mzoR+SiGJlDetXFxg6463IbnG8WJBVNCSmBsyKU=",
+  "icons.js": "sha256-BPBwjyPMvH2rwc0Li4CSyTtjUVCwvLw22rrAm89S190=",
+  "starter.js": "sha256-81bDfpq3vbaRP1fruL0PWk0RtL58242cbuQtwAikA9Q=",
+  "ornaments.js": "sha256-up/jjEqlXdLWy1NjxRwL7IFQ2DMcHpngX0hhtoLWolc=",
+  "vendor/gridstack-all.js": "sha256-wfY1634GzQdWTGm4piu2gH7Wng9oyAyT0iBaIVgViUk=",
+  "vendor/marked.min.js": "sha256-Pn59f+s+XVjLbIBPaKtcJMx+XrYnD9bly7kSRzkhfQw=",
+  "vendor/purify.min.js": "sha256-Q5OwCiVQdTzn6itUA0+I2aB1kkKvnSjEMVgj7lKq9Pk=",
+  "dictionary.js": "sha256-oTQ2Zm6nbFgdQ31tG+w5DY8mp0gNJZdx67WAur232ZA=",
+  "word-import.js": "sha256-WIon/7GJyirI0nNPzOPN1MgDbzw7N7jhIstJTRR/aYo=",
+  "chapters.js": "sha256-53Mry5F0GrxJKzpHiU2g4hf8HgxZKKWSIV/FLu2OGEU=",
+  "study.js": "sha256-A2SLlU73v/TaPyMIS/H/xRiHOa5I51WIU8ZwHoHU2KU=",
+  "capture.js": "sha256-1h5VDqmCLqBIzx5fbshUC6Xo5ngTgADSRU9sAoyW8Ro=",
+  "desk.js": "sha256-Of/IEGnq94ybzzHQys/rY8JMhBBJsEu9G4Mmp0TF6mw=",
+  "mindmap.js": "sha256-LtUM1uBApUNUoakqZHRyP8ZvZUBVoNQujkpQnY6z6zs=",
+  "review.js": "sha256-h93PgXn6PDgrxfwpt6wKMdD8z+UFrmNYYq7LXlhzc0o=",
+  "analytics.js": "sha256-Sr/7kQFsXRhxXSDdgIYERm/h/gnwQ8Np+/aC5sSKatg=",
+  "archive.js": "sha256-lnZD/Z2OufNVNzPNGZfvjtt6C+zN79nCFPlFq1O1U4s=",
+  "backup.js": "sha256-Ej8GLtMHugu5L/Iap0vut6STE37vD4oVs5SeqVoYjkY=",
+  "pwa.js": "sha256-ehd+WDjmBvO9DENskGZkvhmPF9STWdfTPMm+gasWqUM=",
+  "app.js": "sha256-sG4ypFlJdKP22RxhS/dMsd8M27vYLUmoUURvJ8flg84=",
+  "icon-512.png": "sha256-1zR7/kU1ZFmVXjyll5ivCvKhsa0MQNOa73aMxyTOGw8=",
+  "icon-maskable.png": "sha256-wD9eauaut+HePJgkv551OraqJRw5tJotROvlZkhM0oY=",
+  "cloud-peaks.webp": "sha256-HC6IktRDmls+0Xmp14aW24FG+xWmdZaXrmVmyE03Xwk=",
+  "sw.js": "sha256-NzWo8oKpx6PgD/IsRHmzkR37CZgWtf5wRc3CXwtdQn0="
+};

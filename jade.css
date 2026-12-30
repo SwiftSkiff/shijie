@@ -61,7 +61,7 @@ nav button.active svg{color:var(--jade)}
 }
 /* Countdown artwork remains independent of the movable tile's aspect ratio. */
 .inside>.banner{background:#f9f4e9;border-radius:var(--radius);box-shadow:inset 0 0 0 1px #82703e10;container-type:size}
-.inside .scene{background:url('./cloud-peaks.png') center 42%/cover no-repeat}
+.inside .scene{background:url('./cloud-peaks.webp') center 42%/cover no-repeat}
 .inside .scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#fcf7ebe6, #fcf7eb73 24%,transparent 42%)}
 .inside .count{padding:0 3.6cqw;gap:clamp(2px,3cqh,8px);color:#344d48}
 .inside .count strong{font-size:16px;font-weight:600;gap:9px;max-width:80%;white-space:nowrap;overflow:hidden}

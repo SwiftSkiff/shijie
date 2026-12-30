@@ -5,10 +5,24 @@ const prefix='shijie:'+base+':';
 const current=prefix+self.shellVersion;
 const urls=new Set(self.shellFiles.map(path=>new URL(path,base).href));
 const entry=new URL('index.html',base).href;
+// Reuse the HTTP cache, accepting only assets from the current release.
+// Re-fetch individual stale or interrupted downloads without repeating the rest.
+async function fill(cache,assets){
+  const pending=[...assets];
+  async function download(){
+    while(pending.length){
+      const url=pending.shift();
+      const integrity=self.integrity[url.slice(base.length)];
+      try{await cache.add(new Request(url,{integrity,cache:'force-cache'}));}
+      catch{await cache.add(new Request(url,{integrity,cache:'reload'}));}
+    }
+  }
+  await Promise.all(Array.from({length:5},download));
+}
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const cache=await caches.open(current);
-    await cache.addAll([...urls].map(url=>new Request(url,{cache:'reload'})));
+    await fill(cache,urls);
   })());
 });
 self.addEventListener('activate',event=>{
@@ -42,7 +56,7 @@ self.addEventListener('message',event=>{
     let ready=missing.length===0;
     if(!ready&&event.data==='repair'){
       try{
-        await cache.addAll(missing.map(url=>new Request(url,{cache:'reload'})));
+        await fill(cache,missing);
         ready=true;
       }catch{}
     }
