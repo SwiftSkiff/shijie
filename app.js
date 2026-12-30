@@ -43,23 +43,21 @@ function demo(){
   data.schools=[];
   return data;
 }
-const key='shijie-2028-v1';
-let store,persisted;
-try { persisted=localStorage.getItem(key);store=JSON.parse(persisted); } catch {}
-const newWorkspace=!store;
-store ||= {mode:'demo',demo:demo(),mine:fresh()};
-let data=store[store.mode], page=0, selected=today(), period=7, timer;
+let key,store,persisted,data,page=0,selected=today(),period=7,timer;
 function toast(content) {
   $('#toast').textContent=content;
   $('#toast').classList.add('show');
   clearTimeout(timer);
   timer=setTimeout(()=>$('#toast').classList.remove('show'),2600);
 }
-function persistWorkspace(next){
+function persistWorkspace(next,fromSync=false){
   if(localStorage.getItem(key)!==persisted)throw new Error('另一窗口已修改数据，请刷新后再试');
+  const dirty=!fromSync&&cloud.namespace()&&persisted&&JSON.stringify(JSON.parse(persisted).mine)!==JSON.stringify(next.mine);
+  if(dirty)next.sync.dirty=true;
   const raw=JSON.stringify(next);
   localStorage.setItem(key,raw);
   persisted=raw;
+  if(dirty)cloud.changed();
 }
 function save(message) {
   try {persistWorkspace(store);}
@@ -78,6 +76,7 @@ function sidebar(){
     <nav>${nav.map(([icon,name],i)=>(i===0?'<small>学习空间</small>':i===4?'<small>个人成长</small>':'')+btn('nav',icons(icon,20)+'<span>'+name+'</span>',page===i?'active':'',i)).join('')}</nav>
     ${phoneNavigation()}
     <div class="studyNav">${studyNav()}</div><div class="bottom">
+      ${cloud.entry()}
       ${appEntry()}
       ${backupEntry()}
       ${btn('mode',icons('arrow-left-right',17)+(sample?'示例模式':'个人模式')+'<span>切换</span>','mode')}
@@ -253,6 +252,7 @@ function act(action,value) {
     }
     case 'custom':return editDesk();
     case 'backup':return openBackup();
+    case 'cloud':return cloud.show();
     case 'settings':return dialog('个人信息与目标',field('name','称呼 / 简历姓名',data.name)+field('edu','学校与专业',data.edu)+field('contact','联系方式（可选）',data.contact,'text',true)+field('title','目标名称',data.title)+field('goal','暂定日期',data.goal,'date'),f=>Object.assign(data,f));
     case 'mode':{
       const sample=store.mode==='demo';
@@ -297,14 +297,28 @@ document.addEventListener('submit',e=>{
   save('已保存到今天的学习复盘');
   e.target.reset();
 });
-for(const profile of [store.demo,store.mine]){
-  prepareStudy(profile,profile===store.demo);
-  prepareMaps(profile);
-  prepareDesk(profile);
-  prepareReview(profile);
+async function bootWorkspace(){
+  await cloud.init();
+  key='shijie-2028-v1'+cloud.namespace();
+  try { persisted=localStorage.getItem(key);store=JSON.parse(persisted); } catch {}
+  const newWorkspace=!store;
+  const account=!!cloud.namespace();
+  if(!store){
+    const mine=fresh();
+    if(account)Object.assign(mine,{name:'同学',edu:'待填写',items:[]});
+    store={mode:account?'mine':'demo',demo:demo(),mine};
+  }
+  if(account)store.sync||={revision:0,dirty:false};
+  data=store[store.mode];
+  for(const profile of [store.demo,store.mine]){
+    prepareStudy(profile,profile===store.demo);
+    prepareMaps(profile);
+    prepareDesk(profile);
+    prepareReview(profile);
+  }
+  if(newWorkspace)seedReportExamples(store.demo);
+  prepareBackup();
+  reviewDate=today();
+  save();render();cloud.start();
 }
-if(newWorkspace)seedReportExamples(store.demo);
-prepareBackup();
-reviewDate=today();
-save();
-render();
+const workspaceReady=bootWorkspace();

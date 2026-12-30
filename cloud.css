@@ -1,0 +1,30 @@
+.cloudEntry{margin:0}
+.cloudEntry b{font-weight:400}
+.cloudEntry small{margin-left:auto;font-size:11px;color:var(--jade);max-width:44%;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#cloudPanel{padding:23px 25px;width:min(430px,94vw);max-height:90dvh;overscroll-behavior:contain}
+#cloudPanel h2{font-family:var(--serif);font-size:20px}
+#cloudPanel p{font-size:14px;margin:13px 0;line-height:1.75}
+#cloudPanel small{font-size:12px;color:#637671;display:block;line-height:1.7;margin-top:8px;overflow-wrap:anywhere}
+#cloudPanel summary{color:var(--jade);cursor:pointer;padding:10px 0;font-weight:500}
+#cloudForm .primary{width:100%;margin-top:4px}
+#cloudForm input{height:43px}
+.cloudIdentity{display:flex;align-items:center;gap:14px;border-radius:12px;padding:18px;background:#ecf4f0;margin-top:16px;color:var(--jade);overflow-wrap:anywhere}
+#cloudPanel .cloudIdentity small{margin-top:4px}
+.cloudActions{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+.cloudActions button{font-size:13px;padding-inline:11px}
+.cloudActions .signOut,.textLink{font-size:13px;padding:8px 0;color:var(--jade)}
+.cloudActions .signOut{color:#985c4e}
+.cloudTotals{display:grid;grid-template-columns:repeat(4,1fr);padding:16px 0;text-align:center;border-bottom:1px solid var(--border);font-size:12px;color:var(--muted)}
+.cloudTotals b{display:block;font-size:20px;color:var(--ink);font-weight:600}
+#cloudNotice:not(:empty),.cloudWarning{padding:12px 14px;border-radius:9px;margin-top:12px;color:#815732;background:#f9f2e8;font-size:13px;line-height:1.7}
+.diffs article{overflow-wrap:anywhere;margin:10px 0;padding-top:10px}
+#cloudPanel .diffs p{font-size:13px;margin:5px 0}
+#cloudPanel button:disabled{opacity:.55}
+.moreLinks [data-act=cloud]{grid-column:1/-1;background:var(--pale);color:var(--jade)}
+@media(max-width:1160px){.cloudEntry small{display:none}}
+@media(max-width:680px){
+  .cloudEntry{display:none}
+  #cloudPanel{margin:auto 0 0;max-width:100%;width:100%;border-radius:18px 18px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom))}
+  #cloudForm input{font-size:16px}
+  #cloudPanel .cloudActions{gap:7px}
+}

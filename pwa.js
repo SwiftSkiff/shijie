@@ -24,7 +24,8 @@ function moreTools(){
     toolsList.map(k=>link('study-'+k,modules[k][1],modules[k][0])).join('')+
     [3,4,5].map(i=>link('nav',...nav[i],i)).join('')+
     link('review-open','calendar-clock','今日复习')+
-    link('backup','database','数据管理')+link('app-info','download','安装与离线')+'</div>','more');
+    link('backup','database','数据管理')+link('app-info','download','安装与离线')+
+    link('cloud','cloud','账户与同步')+'</div>','more');
 }
 function showAppInfo(){
   const isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -43,7 +44,7 @@ function showAppInfo(){
     else if(!ready)contents+=btn('app-check','重新检查','outline');
     if(location.hostname==='127.0.0.1'||location.hostname==='localhost')contents+='<small>此地址仅供本机使用。手机安装需在手机浏览器打开部署后的 HTTPS 地址。</small>';
   }
-  contents+='<div class="migration"><b>从其他设备或文件版迁移</b><p>各入口独立存储，不会自动同步。在原入口的「数据管理」导出完整备份，再在新入口切换到相同模式，选择「导入恢复」。</p>'+btn('backup',icons('database',16)+'数据管理','outline')+'</div>';
+  contents+='<div class="migration"><b>从其他设备或文件版迁移</b><p>未登录时各入口独立存储。在原入口导出个人模式的完整备份，再到新入口选择「数据管理 → 导入恢复」。</p>'+btn('backup',icons('database',16)+'数据管理','outline')+'</div>';
   showAppSheet('安装与离线',contents,'info');
 }
 function refreshAppState(){
@@ -118,8 +119,9 @@ document.addEventListener('click',async e=>{
     appRegistration.waiting.postMessage('activate');
   }
 });
-window.addEventListener('DOMContentLoaded',()=>{
+window.addEventListener('DOMContentLoaded',async()=>{
   startOffline();
+  await workspaceReady;
   const open=new URLSearchParams(location.search).get('open');
   if(!['review','map','capture'].includes(open))return;
   if(!fileView)history.replaceState(null,'',location.pathname);

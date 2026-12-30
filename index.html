@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="./backup.css">
 <link rel="stylesheet" href="./jade.css">
 <link rel="stylesheet" href="./mobile.css">
+<link rel="stylesheet" href="./cloud.css">
 </head>
 <body>
   <aside id="sidebar"></aside>
@@ -33,6 +34,7 @@
   <dialog id="review" aria-label="今日复习"></dialog>
   <dialog id="backupCenter" aria-label="数据管理"></dialog>
   <dialog id="appPanel" aria-label="拾阶应用"></dialog>
+  <dialog id="cloudPanel" aria-label="账户与同步"></dialog>
   <div id="toast" role="status"></div>
   <script src="./icons.js"></script>
   <script src="./starter.js"></script>
@@ -52,6 +54,10 @@
   <script src="./archive.js"></script>
   <script src="./backup.js"></script>
   <script src="./pwa.js"></script>
+  <script src="./vendor/supabase.js"></script>
+  <script src="./cloud-config.js"></script>
+  <script src="./sync-merge.js"></script>
+  <script src="./cloud.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>
