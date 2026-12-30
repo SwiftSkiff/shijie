@@ -1,4 +1,4 @@
-self.shellVersion="72791a3b822c086828";
+self.shellVersion="b20e8ef52dff9aa5da";
 self.shellFiles=[
   "index.html",
   "manifest.webmanifest",
@@ -77,7 +77,7 @@ self.integrity={
   "backup.js": "sha256-Ej8GLtMHugu5L/Iap0vut6STE37vD4oVs5SeqVoYjkY=",
   "pwa.js": "sha256-yY3bVBnxu1b/Av8fdQo0wTwei75w7h/wp7EmKDxsJt4=",
   "vendor/supabase.js": "sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=",
-  "cloud-config.js": "sha256-fIXVfjHS4GvfNwhc3PgTxd4EtjqNclC/8fuXTSLgVRI=",
+  "cloud-config.js": "sha256-Evl7WGfjNGNx5LKYYOK+p68jhJyRrLpwmYIEWYw/q88=",
   "sync-merge.js": "sha256-pnxhRqyRuGDl8H+kHr8MFCRgjbFGa8K6Vgbw4njb4rc=",
   "cloud.js": "sha256-Wo/4UNXU2tZEzFF/FKALaxORtaNbo23NL/rinuhFsAw=",
   "app.js": "sha256-vkbL+oQECheyf4n2lUdHUoH6Xm/pB4sOHUHYsC1b4Nk=",
