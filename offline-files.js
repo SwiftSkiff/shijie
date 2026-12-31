@@ -1,4 +1,4 @@
-self.shellVersion="1e115780668963b09c";
+self.shellVersion="c205ca9769ce42dcb7";
 self.shellFiles=[
   "index.html",
   "manifest.webmanifest",
@@ -68,7 +68,7 @@ self.integrity={
   "word-import.js": "sha256-WIon/7GJyirI0nNPzOPN1MgDbzw7N7jhIstJTRR/aYo=",
   "chapters.js": "sha256-53Mry5F0GrxJKzpHiU2g4hf8HgxZKKWSIV/FLu2OGEU=",
   "study.js": "sha256-mXElXsGAIX8siB+MAL2tnJ7/54NxjQ1MmkkNFQYobHA=",
-  "capture.js": "sha256-m5j3XM4RpKdz1DZxyglt4RVz4oHMSoQN0GjnHQ5305M=",
+  "capture.js": "sha256-IHYTvtil24B04DOb3qsYuyhYURDE7QmbdKHe0HVahh8=",
   "desk.js": "sha256-Of/IEGnq94ybzzHQys/rY8JMhBBJsEu9G4Mmp0TF6mw=",
   "mindmap.js": "sha256-LtUM1uBApUNUoakqZHRyP8ZvZUBVoNQujkpQnY6z6zs=",
   "review.js": "sha256-BliDmhD+bQtwK4QUNRF4lPeCcrGjDEg1boRadAH23dE=",

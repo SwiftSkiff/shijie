@@ -562,11 +562,14 @@ async function ocrFile([name,integrity],signal){
     const actual=btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))));
     if('sha256-'+actual===integrity)return new Uint8Array(bytes);
   }
-  let res=await fetch(url,{integrity,signal,credentials:'omit'});
-  // Earlier local launchers allow only files present when the server started.
-  if(res.status===404&&url.hostname==='127.0.0.1'){
-    res=await fetch('https://swiftskiff.github.io/shijie/'+path,{integrity,signal,credentials:'omit',referrerPolicy:'no-referrer'});
+  // A running legacy launcher has a fixed file list. Probe it before the
+  // integrity-checked fetch, since missing responses never pass that check.
+  let source=url;
+  if(url.hostname==='127.0.0.1'){
+    const check=await fetch(url,{method:'HEAD',signal,credentials:'omit'});
+    if(check.status===404)source=new URL(path,'https://swiftskiff.github.io/shijie/');
   }
+  const res=await fetch(source,{integrity,signal,credentials:'omit',referrerPolicy:'no-referrer'});
   if(!res.ok)throw new Error('OCR assets unavailable');
   const bytes=await res.arrayBuffer();
   if(cache)await cache.put(tag,new Response(bytes)).catch(()=>{});
