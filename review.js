@@ -42,6 +42,9 @@ function reviewSubject(name){
 function dayDistance(day,now){
   return Math.round((Date.parse(now)-Date.parse(day))/86400000);
 }
+function needsNodePractice(node,question){
+  return question?.lastRating<=2&&question.lastReview>(node.lastReview||'');
+}
 function buildReview(){
   const now=today();
   const {minutes,order,orderDay}=data.review;
@@ -91,10 +94,7 @@ function buildReview(){
     // 归属到根节点下一级的分支，408 拆成四门后按分支判断科目。
     const branchOf=node=>{let n=node;while(n.parent&&byId.get(n.parent)?.parent)n=byId.get(n.parent);return n;};
     for(const node of book.nodes){
-      const weak=node.links.some(k=>{
-        const q=questions.get(k);
-        return q?.lastRating<=2&&q.lastReview>(node.lastReview||'');
-      });
+      const weak=node.links.some(k=>needsNodePractice(node,questions.get(k)));
       if(!node.level&&!weak&&node.lastReview!==now&&!planned.has(reviewId('node',node.id)))continue;
       const branch=branchOf(node);
       const reason=[branch.title,levels[node.level]];

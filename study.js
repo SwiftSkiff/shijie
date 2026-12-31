@@ -144,7 +144,7 @@ function readChapter(key){
   const link='https://'+starter.github+'.github.io/study-notes/chapter.html?course='+course+'&ch='+c.num;
   const body=DOMPurify.sanitize(marked.parse(c.body),{FORBID_TAGS:['style','img','svg','iframe','form','input','button'],ALLOW_DATA_ATTR:false});
   panel('library',`<div class="row">${studyBtn('catalog','‹ '+courses[course],'outline')}${studyBtn('mark',done?'已读 ✓':'标为已读','outline',key)}</div>
-  <div class="markdown">${body}</div>
+  ${mapBacklinks('chapter',key)}<div class="markdown">${body}</div>
   <label class="field">我的补充笔记<textarea id="annotation" maxlength="4000" placeholder="输入后自动保存在本机">${esc(s.annotations[key])}</textarea></label>
   <div class="row">${starter.github?'<a target="_blank" rel="noreferrer" href="'+link+'">打开原笔记 ↗</a>':''}${next?studyBtn('read','下一章 →','primary',next.key):studyBtn('catalog','返回目录','primary')}</div>`,true);
   save();render();
@@ -257,7 +257,12 @@ function studyAction(action,value){
   if(toolsList.includes(action))return studyHome(action);
   switch(action){
     case 'batch':return notebook.toggle();
-    case 'node':return openMap(value);
+    case 'related':{
+      const links=mapBacklinks('task',value);
+      modal.innerHTML='<div class="picker"><div class="row"><h2>关联知识点</h2>'+iconBtn('close','x','关闭')+'</div>'+links+'</div>';
+      modal.showModal();return;
+    }
+    case 'node':if(modal.open)modal.close();return openMap(value);
     case 'close':return studyPanel.close();
     case 'importWords':return importWords();
     case 'train':return startRound('words');
@@ -330,6 +335,10 @@ function inferredResource(task){
   return '';
 }
 function taskShortcut(task){
+  const linked=data.maps.some(m=>m.nodes.some(n=>n.references?.includes('task:'+task.id)));
+  return taskResourceButton(task)+(linked?iconBtn('study-related','workflow','关联知识点',task.id,'icon taskLink'):'');
+}
+function taskResourceButton(task){
   const target=inferredResource(task);
   if(target.startsWith('drill:')){
     const node=target.startsWith('drill:node:'),key=target.slice(node?11:12);

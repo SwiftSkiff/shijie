@@ -225,7 +225,7 @@ function summary(){
     <div class="reportPair">${heatmap(r)}${subjectChart(r)}</div>
     <div class="reportPair">${masteryChart(r,d)}${causesChart(r)}</div>
     <section class="card reportNotes"><div class="row"><h2>本${r.range.unit}记录 <em>${r.notes.length}</em></h2>${btn('note',icons('plus',16)+'写复盘','outline')}</div>
-    ${r.notes.map(n=>`<article><small>${n.day}</small><p>${esc(n.body)}</p><div class="actions">${btn('follow','排进计划','outline',n.id)}${iconBtn('note','pencil','编辑记录',n.id)}</div></article>`).join('')||'<p class="empty">这段时间还没有复盘记录。</p>'}</section>
+    ${r.notes.map(n=>`<article><small>${n.day}</small><p>${esc(n.body)}</p>${mapBacklinks('note',n.id)}<div class="actions">${btn('follow','排进计划','outline',n.id)}${iconBtn('note','pencil','编辑记录',n.id)}</div></article>`).join('')||'<p class="empty">这段时间还没有复盘记录。</p>'}</section>
   </div>`;
 }
 function reportDetail(title,body){

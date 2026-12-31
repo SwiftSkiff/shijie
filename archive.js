@@ -95,6 +95,7 @@ const studyArchive=(()=>{
       const parents=new Map();
       for(const n of map.nodes){
         check(!nodeIds.has(n.id)&&[n.title,n.cue,n.note].every(str)&&strings(n.links));
+        if(n.references!==undefined)check(strings(n.references)&&n.references.every(k=>/^(chapter|note|task):[a-z0-9_-]+$/i.test(k)));
         check(Number.isFinite(n.x)&&Number.isFinite(n.y)&&[0,1,2,3].includes(n.level));
         check(n===root||ids.has(n.parent));
         checkPractice(n);

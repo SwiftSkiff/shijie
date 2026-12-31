@@ -11,7 +11,7 @@ const spaceMerge=(()=>{
   const rows=new Set(['tasks','notes','schools','items','maps','nodes','mistakes','goals','deskTemplates','phoneTemplates']);
   const title={planner:'学习节奏',goals:'阶段目标',tasks:'学习计划',notes:'复盘',schools:'院校',items:'经历',maps:'导图',nodes:'节点',study:'学习资料',mistakes:'错题',desk:'电脑工作台',phoneDesk:'手机工作台',deskTemplates:'电脑模板',phoneTemplates:'手机模板',review:'复习安排',annotations:'章节批注',progress:'单词进度',customWords:'词表'};
   const preview=x=>x===undefined?'已删除':String(x?.title||x?.question||x?.body||x?.name||(typeof x==='object'?JSON.stringify(x):x)).slice(0,90);
-  const fields={limit:'每日学习上限',auto:'自动顺延',off:'固定休息日',breaks:'临时休息日',start:'开始日',end:'截止日',title:'标题',body:'正文',name:'名称',day:'日期',minutes:'分钟',subject:'科目',question:'题目',correctAnswer:'答案',explanation:'解析',note:'笔记',cue:'提示',level:'掌握程度',goal:'目标日期',contact:'联系方式',edu:'学历',lastRating:'上次评分',nextReview:'下次复习',nextReviewAt:'下次复习',reps:'复习次数',streak:'连续答对',reviewStreak:'连续答对',photos:'照片'};
+  const fields={limit:'每日学习上限',auto:'自动顺延',off:'固定休息日',breaks:'临时休息日',start:'开始日',end:'截止日',title:'标题',body:'正文',name:'名称',day:'日期',minutes:'分钟',subject:'科目',question:'题目',correctAnswer:'答案',explanation:'解析',note:'笔记',cue:'提示',level:'掌握程度',goal:'目标日期',contact:'联系方式',edu:'学历',lastRating:'上次评分',nextReview:'下次复习',nextReviewAt:'下次复习',reps:'复习次数',streak:'连续答对',reviewStreak:'连续答对',references:'关联笔记与计划',photos:'照片'};
   function describe(value,key){
     if(value===undefined)return '已删除';
     if(key==='phoneDesk')return value.map(r=>r.id+' · '+r.h+' 行').join(' / ')||'空白工作台';
@@ -27,7 +27,7 @@ const spaceMerge=(()=>{
     function merge(a,b,c,key,label){
       if(equal(b,c)||equal(c,a))return b;
       if(equal(b,a))return c;
-      if(['savedTopics','phoneTemplates','deskTemplates'].includes(key)&&a===undefined)a=[];
+      if(['savedTopics','references','phoneTemplates','deskTemplates'].includes(key)&&a===undefined)a=[];
       if(key==='phoneDesk'&&a===undefined&&base?.desk?.cards){
         const legacy=legacyPhone(base.desk);
         if(equal(b,legacy))return c;
@@ -43,7 +43,7 @@ const spaceMerge=(()=>{
             return merge(prior.get(id),left.get(id),right.get(id),'item',title[key]+' · '+preview(item).slice(0,30));
           }).filter(Boolean);
         }
-        if(key==='finished'||key==='links'||key==='savedTopics'){
+        if(key==='finished'||key==='links'||key==='references'||key==='savedTopics'){
           return [...new Set([...b,...c])].filter(v=>!a.includes(v)||(b.includes(v)&&c.includes(v)));
         }
       }

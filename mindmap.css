@@ -133,3 +133,104 @@
 @media(max-width:780px){
   .nodeDetails>.addLine{margin-bottom:14px}
 }
+
+/* Knowledge map, note reader and local export */
+#mindmap .mapTitle select,#nodeInfo h2,.weakTopics h2,.sheetPicker h2{font-family:var(--serif)}
+.mapExport{height:38px;gap:7px}
+.mapInsights,.weakButton,.noteHeading,.noteTools,.refFilters,.weakRows button,.sheetPicker label{display:flex;align-items:center}
+.mapInsights{pointer-events:auto;gap:9px}
+.weakButton{gap:7px;background:#fff;border:1px solid var(--border);box-shadow:0 3px 9px #4a463509;border-radius:11px;font-size:13px;height:42px;padding:0 12px;color:var(--deep)}
+.weakButton b{background:#f9eddf;color:#8b5327;min-width:21px;padding:3px 5px;border-radius:5px}
+.mapInsights .legend{height:42px;gap:10px}
+.mapInsights .legend[aria-pressed=true]{background:var(--pale);border-color:#94b9ab;color:var(--deep)}
+.mapInsights #levelOverview{gap:12px}
+.mapInsights .heatShort{display:none}
+#mindmap.testing :is(.mapInsights,.mapExport){display:none}
+#mindmap.testing .mapBottom{justify-content:end}
+#mapStage .mapNode.rootNode .dot{box-shadow:0 0 0 1px #ffffff7a}
+#nodeInfo .nodeDetails{padding-top:14px;margin-top:16px}
+#nodeInfo .mapField,#nodeInfo .levelRow{margin-bottom:15px}
+.noteHeading,.sheetPicker label{justify-content:space-between;font-size:13px}
+.noteHeading button{color:var(--jade);font-weight:500;gap:5px;min-height:28px}
+.noteBody{display:block;width:100%;text-align:left;background:#f6f9f7;padding:12px 14px;border-radius:9px;margin-top:7px;max-height:265px;overflow:auto;border:1px solid var(--border)}
+.noteBody:hover{border-color:var(--jade)}
+.nodeDetails .nodeRefs{margin-bottom:8px}
+#nodeInfo .nodeDetails .addLine{height:36px;font-size:13px;margin:0 0 14px}
+.nodeRefs button:hover,.nodeMistakes button:hover{color:var(--jade)}
+.nodeRefs small{font-size:11px}
+.mapProse{display:block;white-space:normal;overflow-wrap:anywhere;color:var(--ink);font-weight:400;font-size:14px;line-height:1.8}
+.mapProse :is(p,ul,ol,blockquote,pre,hr,table,h1,h2,h3,h4,h5,h6){margin:9px 0}
+.mapProse>:first-child{margin-top:0}
+.mapProse>:last-child{margin-bottom:0}
+.mapProse ul,.mapProse ol{padding-left:22px}
+.mapProse :is(h1,h2,h3,h4){font-family:var(--serif);font-size:16px}
+.mapProse blockquote{padding-left:12px;border-left:3px solid var(--gold);color:#5e6e69}
+.mapProse code{font:13px/1.7 Consolas,monospace;background:#e4efeb;color:#235d56;padding:2px 4px;border-radius:4px}
+.mapProse pre{background:#1e3736;color:#e3f5ee;padding:12px;overflow:auto;white-space:pre;border-radius:9px;tab-size:2}
+.mapProse pre code{background:none;color:inherit;padding:0}
+.mapProse table{border-collapse:collapse;overflow:auto;display:block}
+.mapProse td,.mapProse th{border:1px solid var(--border);padding:4px 8px}
+.mathInline,.mathBlock{font-size:1.18em;max-width:100%;overflow:auto}
+.mathInline{display:inline-block;vertical-align:middle}
+.mathBlock{display:block;padding:8px 0}
+.mathInvalid{color:#9e433a;background:#fcf0e9}
+#modal:has(.noteStudio){width:min(940px,95vw);max-height:92dvh;overscroll-behavior:contain}
+.noteStudio p,.weakTopics>p,.sheetPicker p{color:var(--muted);line-height:1.7;font-size:13px;overflow-wrap:anywhere;margin-top:12px}
+.noteTools{gap:6px;flex-wrap:wrap;margin:14px 0 10px}
+.noteTools button,.refFilters button{border-radius:7px;padding:8px 12px;color:var(--jade);background:#f3f7f5;font-size:13px}
+.noteTools button:hover,.refFilters button[aria-pressed=true]{background:var(--jade);color:white}
+.noteSplit{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:10px}
+.noteSplit textarea,.noteSplit .mapProse{height:min(48dvh,460px);min-width:0;overflow:auto;resize:none;padding:16px;scrollbar-width:thin;border-radius:9px}
+.noteSplit textarea{font:14px/1.75 Consolas,"Microsoft YaHei UI",monospace}
+.noteSplit .mapProse{background:#f5f8f6}
+.refFilters{margin:17px 0 11px;gap:6px}
+.refFilters button{flex:1;padding:8px 4px;white-space:nowrap}
+.refPicker input[type=search]{width:100%}
+.refPicker .selectQ span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.refPicker .selectList,.weakRows{overscroll-behavior:contain;scrollbar-width:thin}
+.weakRows{max-height:48dvh;overflow:auto;margin-top:18px}
+.weakRows button{width:100%;border-top:1px solid var(--border);gap:14px;padding:14px 4px;text-align:left;line-height:1.75}
+.weakRows button span{flex:1;min-width:0;overflow-wrap:anywhere}
+.weakRows small{display:block;font-size:12px}
+.weakRows button:hover{background:var(--pale)}
+#modal:has(.sheetPicker){width:min(670px,94vw)}
+.sheetPicker select{max-width:70%;padding:8px}
+#sheetPreview{display:grid;place-items:center;border-radius:12px;margin-top:14px;overflow:hidden;background:#f7faf8}
+#sheetPreview canvas{width:100%;max-height:45dvh;object-fit:contain}
+@media(max-width:1150px){
+  .mapInsights #levelOverview{display:none}
+  .mapInsights .heatShort{display:inline}
+}
+@media(max-width:780px){
+  #mindmap .mapBottom{justify-content:space-between}
+  #mindmap .mapInsights{gap:5px}
+  #mindmap .weakButton,#mindmap .mapInsights .legend{height:36px;padding:0 9px;font-size:12px;gap:4px}
+  #mindmap .mapInsights .legend{display:flex}
+  .mapExport span{display:none}
+  #mindmap .mapExport{width:32px;height:34px;padding:0}
+  #mindmap .mapTitle{flex:1}
+  #mindmap .mapTitle select{max-width:none;width:100%}
+  #mindmap .mapCommands{flex-shrink:0}
+  #modal:has(.noteStudio,.refPicker) #edit{padding:16px}
+  .noteSplit{grid-template-columns:100%;gap:10px}
+  .noteSplit textarea,.noteSplit .mapProse{height:24dvh;min-height:125px;padding:11px}
+  .noteSplit textarea{font-size:16px}
+  .noteTools button{padding:8px 7px}
+}
+@media(max-width:390px),(max-height:530px) and (orientation:landscape){
+  #mindmap .mapInsights .heatShort,.weakButton svg{display:none}
+  #mindmap .mapCommands .primary svg{display:none}
+  #mindmap .mapBottom{gap:3px}
+  #mindmap .mapInsights .legend{padding:0 8px}
+}
+@media(max-width:360px){
+  #mindmap .mapHead{padding-inline:5px}
+  #mindmap .mapTitle select{font-size:13px;padding:4px}
+  #mindmap .mapCommands .primary{padding-inline:6px}
+  #mindmap .mapHead .icon{width:30px}
+}
+
+.retryMap{width:100%;margin-top:10px}
+.mapChip{max-width:100%;overflow-wrap:anywhere}
+.mapChip svg{flex:none}
+#nodeInfo .mapProse h2{font-size:16px;line-height:1.6}
