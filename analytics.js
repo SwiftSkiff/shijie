@@ -46,9 +46,17 @@ function seedReportExamples(profile){
     logPractice(node,rating,shift(now,-1));
     node.nextReview=shift(now,[6,2,0][i]);
     const q=profile.study.mistakes[i];
-    q.createdAt=dateObj(shift(now,-i)).getTime();
+    q.createdAt=dateObj(shift(now,-30-i)).getTime();
     q.errorReason=['概念不清','语法混淆','概念不清'][i];
   });
+  for(const task of profile.tasks)if(task.done)task.plannedMinutes=task.minutes+(task.minutes>60?-10:5);
+  const samples=profile.study.mistakes;
+  for(let i=25;i>=1;i--){
+    const q=samples[i%3];
+    logPractice(q,i%4===0?1:i%5===0?2:3,shift(now,-i));
+  }
+  logPractice(samples[2],1,now);
+  samples[2].nextReviewAt=dateObj(shift(now,1)).getTime();
   branches[2].links.push(profile.study.mistakes[2].id);
 }
 function monthStart(day,delta=0){
@@ -84,8 +92,15 @@ function reportData(scope=reasonMode){
   });
   const percentages=shares(subjectRows.map(s=>s.minutes));
   subjectRows.forEach((s,i)=>s.share=percentages[i]);
-  const nodes=data.maps.flatMap(book=>book.nodes.filter(n=>n.parent||n.note||n.cue||n.level||n.lastReview)
-    .map(n=>({node:n,book:book.nodes[0].title})));
+  const nodes=data.maps.flatMap(book=>{
+    const root=book.nodes[0],byId=new Map(book.nodes.map(n=>[n.id,n]));
+    return book.nodes.filter(n=>n.parent||n.note||n.cue||n.level||n.lastReview).map(node=>{
+      let branch=node;
+      while(branch.parent&&byId.get(branch.parent)?.parent)branch=byId.get(branch.parent);
+      const subject=subjectOf(branch.title)||subjectOf(root.title)||reviewSubject(branch.title);
+      return {node,subject,book:root.title};
+    });
+  });
   const questions=data.study.mistakes.filter(q=>!q.pending);
   const attempts=[];
   function collect(source,kind){
@@ -173,10 +188,10 @@ function subjectChart({subjectRows,minutes}){
   return `<section class="card subjectCard"><div class="row"><h2>科目投入</h2><small>按学习时长</small></div>
     <div class="subjectBody"><div class="subjectPie" style="background:${segments.length?'conic-gradient('+segments.join(',')+')':'#edf0ed'}">
       <div><strong>${minutes?(minutes/60).toFixed(1):0}</strong><small>小时</small></div></div>
-      <div class="subjectKey">${subjectRows.map(s=>statsBtn('subject',`<i style="background:${s.color}"></i>${s.name}<small>${s.minutes?timeText(s.minutes):'0 分钟'}</small><b>${s.share}</b>`,'subjectRow',s.name)).join('')}</div>
+      <div class="subjectKey">${subjectRows.map(s=>statsBtn('subject',`<i style="background:${s.color}"></i>${esc(s.name)}<small>${s.minutes?timeText(s.minutes):'0 分钟'}</small><b>${s.share}</b>`,'subjectRow',s.name)).join('')}</div>
     </div></section>`;
 }
-function masteryChart({nodes}){
+function masteryChart({nodes},d){
   const groups=levels.map((_,i)=>nodes.filter(t=>t.node.level===i));
   const order=[3,2,1,0];
   const pending=new Map(data.study.mistakes.filter(q=>!q.pending).map(q=>[q.id,q]));
@@ -191,6 +206,7 @@ function masteryChart({nodes}){
     <div class="masteryNumbers"><strong>${percent(groups[3].length,nodes.length)}</strong><small>已掌握 ${groups[3].length} / ${nodes.length} 个节点</small></div>
     <div class="masteryBand">${order.map(i=>'<i class="level'+i+'" style="flex:'+groups[i].length+'"></i>').join('')}</div>
     <div class="masteryKey">${order.map(i=>statsBtn('level','<i class="dot level'+i+'"></i>'+levels[i]+' '+groups[i].length,'',i)).join('')}</div>
+    ${subjectMastery(d)}
     <div class="weakTitle"><b>优先巩固</b>${btn('review-open','今日复习'+icons('chevron-right',14))}</div>
     <div class="weakList">${weak.map(({node,book,missed})=>statsBtn('node','<span>'+esc(node.title)+'<small>'+esc(book)+'</small></span><small>'+(missed?missed+' 道关联错题仍有困难':levels[node.level])+'</small>'+icons('chevron-right',15),'weakRow',node.id)).join('')||'<small>标记为「不会」「模糊」或关联题重做有困难的节点会显示在这里。</small>'}</div></section>`;
 }
@@ -204,10 +220,10 @@ function causesChart(r){
     ${btn('study-errors',icons('notebook-tabs',16)+'打开错题本','addLine')}</section>`;
 }
 function summary(){
-  const r=reportData();
-  return `<div class="reportPage">${reportControls(r)}${reportMetrics(r)}
+  const r=reportData(),d=diagnose(r);
+  return `<div class="reportPage">${reportControls(r)}${reportMetrics(r)}${diagnosisPanel(r,d)}
     <div class="reportPair">${heatmap(r)}${subjectChart(r)}</div>
-    <div class="reportPair">${masteryChart(r)}${causesChart(r)}</div>
+    <div class="reportPair">${masteryChart(r,d)}${causesChart(r)}</div>
     <section class="card reportNotes"><div class="row"><h2>本${r.range.unit}记录 <em>${r.notes.length}</em></h2>${btn('note',icons('plus',16)+'写复盘','outline')}</div>
     ${r.notes.map(n=>`<article><small>${n.day}</small><p>${esc(n.body)}</p><div class="actions">${btn('follow','排进计划','outline',n.id)}${iconBtn('note','pencil','编辑记录',n.id)}</div></article>`).join('')||'<p class="empty">这段时间还没有复盘记录。</p>'}</section>
   </div>`;
@@ -237,7 +253,8 @@ function practiceDetails(attempts){
   reportDetail('自测与重做',rows.join('')+'<small>按每次自评计数。旧版只保存了每项最近一次自评。手动标记掌握状态不计次数。</small>');
 }
 function reportDraft(){
-  const {range,done,tasks,minutes,active,subjectRows,attempts,reasonRows}=reportData('period');
+  const r=reportData('period');
+  const {range,done,tasks,minutes,active,subjectRows,attempts,reasonRows}=r;
   const main=subjectRows.filter(s=>s.minutes).sort((a,b)=>b.minutes-a.minutes);
   const incomplete=tasks.filter(t=>!t.done);
   const difficulty=attempts.reduce((total,a)=>total+a.counts[0]+a.counts[1],0);
@@ -250,11 +267,13 @@ function reportDraft(){
   if(weakTopics.length)lines.push('本期自测中曾感到困难的知识点包括'+weakTopics.slice(0,3).map(t=>'「'+t.slice(0,50)+'」').join('、')+'。');
   if(labeled.length)lines.push('本期记录的错因包括'+labeled.slice(0,3).map(([name,items])=>'「'+name.slice(0,60)+'」'+items.length+' 题').join('、')+'。');
   if(incomplete.length)lines.push('待跟进的任务有 '+incomplete.slice(0,3).map(t=>'「'+t.title.slice(0,60)+'」').join('、')+(incomplete.length>3?'等 '+incomplete.length+' 项':'')+'。');
-  lines.push('','本期收获','', '下'+range.unit+'安排');
+  lines.push(...diagnosticDraft(r),'','本期收获','', '下'+range.unit+'安排');
   editor('note','',{day:range.cutoff,body:lines.join('\n')});
   modal.querySelector('textarea').rows=12;
 }
 function statsAction(action,val){
+  if(action==='trend'){trendField=val;render();return;}
+  if(['interval','mastery','topic','repeat','suggest'].includes(action))return diagnosisAction(action,val,reportData());
   if(action==='period')reportMode=val;
   if(action==='reason')reasonMode=val;
   if(action==='prev'||action==='next'){
@@ -301,3 +320,221 @@ function heatHint(event){
 }
 for(const type of ['pointerover','pointerout','focusin','focusout'])document.querySelector('#app').addEventListener(type,heatHint);
 
+
+// Four comparable periods. For an unfinished period, compare only the same
+// number of elapsed days (or all days of a shorter calendar month).
+function comparisonPeriods(range){
+  const monthly=range.unit==='月',elapsed=dayDistance(range.start,range.cutoff);
+  return [-3,-2,-1,0].map(offset=>{
+    const start=monthly?monthStart(range.start,offset):shift(range.start,offset*7);
+    const end=monthly?shift(monthStart(start,1),-1):shift(start,6);
+    const until=shift(start,elapsed);
+    const cutoff=range.cutoff===range.end||until>end?end:until;
+    return {start,cutoff,planned:0,done:0,minutes:0,measured:0,onTime:0,attempts:0,confident:0};
+  });
+}
+function diagnose(r){
+  const periods=comparisonPeriods(r.range);
+  const within=(p,day)=>day>=p.start&&day<=p.cutoff;
+  const last=periods.at(-1);
+  const repeats=[],questions=[],topics=new Map(),bySubject=new Map();
+  for(const t of data.tasks){
+    const p=periods.find(v=>within(v,t.day));
+    if(!p)continue;
+    p.planned++;
+    if(!t.done)continue;
+    p.done++;p.minutes+=t.minutes;
+    if(t.plannedMinutes){
+      p.measured++;
+      if(t.minutes<=t.plannedMinutes)p.onTime++;
+    }
+  }
+  const topicLinks=new Map();
+  function tally(source,kind,subject,title,labels){
+    let correct=0,mist=0,vague=0,earliest='',repeat=false;
+    for(const [day,counts] of Object.entries(practiceHistory(source)).sort(([a],[b])=>a.localeCompare(b))){
+      if(day>last.cutoff)continue;
+      const p=periods.find(v=>within(v,day));
+      if(p){
+        p.attempts+=counts[0]+counts[1]+counts[2];p.confident+=counts[2];
+        if(p===last){
+          mist+=counts[0];vague+=counts[1];correct+=counts[2];
+          if(counts[0]&&earliest)repeat=true;
+        }
+      }
+      if(counts[0]&&!earliest)earliest=day;
+    }
+    if(!mist&&!vague&&!correct)return;
+    const item={kind,id:source.id,subject,title,correct,mist,vague,repeat,earliest};
+    if(kind==='error'){
+      questions.push(item);
+      if(repeat)repeats.push(item);
+    }
+    for(const label of new Set(labels)){
+      const key=JSON.stringify([subject,label]);
+      if(!topics.has(key))topics.set(key,{label,subject,items:[],mist:0,vague:0,correct:0});
+      const topic=topics.get(key);
+      topic.items.push(item);topic.mist+=mist;topic.vague+=vague;topic.correct+=correct;
+    }
+  }
+  for(const {node,subject} of r.nodes){
+    if(!bySubject.has(subject))bySubject.set(subject,{subject,items:[],mastered:0});
+    const group=bySubject.get(subject);
+    group.items.push(node);
+    if(node.level===3)group.mastered++;
+    for(const key of node.links){
+      if(!topicLinks.has(key))topicLinks.set(key,[]);
+      topicLinks.get(key).push(node.title);
+    }
+    tally(node,'node',subject,node.title,[node.title]);
+  }
+  for(const q of data.study.mistakes){
+    if(q.pending)continue;
+    const names=q.knowledgePoints.map(v=>v.trim()).filter(Boolean);
+    const title=q.question||names[0]||'图片错题';
+    const labels=names.length?names:topicLinks.get(q.id)||[title.slice(0,45)];
+    tally(q,'error',q.subject||'未分类',title,labels);
+  }
+  const priority=(a,b)=>b.mist-a.mist||b.vague-a.vague||a.correct-b.correct;
+  const weak=[...topics.values()].filter(t=>t.mist+t.vague).sort(priority);
+  weak.forEach(t=>t.items.sort(priority));
+  const moved=data.tasks.filter(t=>within(last,t.missedDay)&&t.day>last.cutoff);
+  const notes=[];
+  if(weak.length){
+    const top=weak[0];
+    const time=r.subjectRows.find(s=>s.name===top.subject)?.minutes||0;
+    const context=time?'本期'+top.subject+'登记了 '+timeText(time).trim()+'。':'';
+    notes.push(context+'优先巩固「'+top.label.slice(0,48)+'」，先闭卷回忆，再对照解析。');
+  }
+  if(repeats.length)notes.push('有 '+repeats.length+' 道题在不同日期重复评为不会，建议隔天再做一次。');
+  const pending=r.tasks.filter(t=>!t.done);
+  if(pending.length||moved.length){
+    const follow=pending[0]||moved[0];
+    const counts=[pending.length?pending.length+' 项未完成':'',moved.length?moved.length+' 项已顺延':''].filter(Boolean);
+    notes.push('本期有 '+counts.join('，')+'。先跟进「'+follow.title.slice(0,40)+'」。');
+  }
+  if(last.measured>last.onTime)notes.push((last.measured-last.onTime)+' 项任务超过预计用时，下次可拆小任务或多留时间。');
+  if(!last.attempts)notes.push('本期还没有自评记录。完成一次导图自测或错题重做，开始记录掌握情况。');
+  if(!notes.length)notes.push('本期自评均为会或掌握，下周可以抽取旧题做一次闭卷复测。');
+  return {periods,last,weak,questions,repeats,bySubject:[...bySubject.values()],moved,notes};
+}
+const trendFields={
+  recall:['自评掌握率','confident','attempts','导图自测和错题重做中，评为「掌握」或「会」的次数占比。'],
+  pace:['用时达标率','onTime','measured','已登记预计用时的完成任务中，实际用时不超过预计的占比。旧记录缺少预计值时不参与。'],
+  plan:['计划完成率','done','planned','按任务当前日期统计已完成项占比，未到日期的任务不计入。']
+};
+let trendField='recall';
+function trendSummary(d,field){
+  const [name,key,total]=trendFields[field];
+  const current=d.last,prior=d.periods.at(-2);
+  const rate=t=>Math.round(100*t[key]/t[total]);
+  const change=rate(current)-rate(prior);
+  const delta=!current[total]?'暂无样本':!prior[total]?'上期无可比记录':!change?'与上期持平':'比上期'+(change>0?'高 ':'低 ')+Math.abs(change)+' 个百分点';
+  return {name,key,total,delta,value:percent(current[key],current[total])};
+}
+function trendPanel(d){
+  const {name,key,total,delta,value}=trendSummary(d,trendField);
+  const switches=Object.entries(trendFields).map(([k,[title]])=>statsBtn('trend',title,trendField===k?'on':'',k)).join('');
+  const bars=d.periods.map((p,i)=>{
+    const rate=percent(p[key],p[total]);
+    const date=Number(p.start.slice(5,7))+'/'+Number(p.start.slice(-2));
+    return statsBtn('interval','<b>'+rate+'</b><span><i style="height:'+(p[total]?rate:'0%')+'"></i></span><small>'+date+' 起</small>','periodBar',i);
+  }).join('');
+  return '<section class="card efficiency"><div class="row"><h2>学习效率趋势</h2><small>近四期</small></div>'+
+    '<div class="statsSwitch">'+switches+'</div><div class="trendBody"><div><small>'+name+'</small><strong>'+value+'</strong><small>'+delta+'</small><small>本期 '+d.last[key]+' / '+d.last[total]+'</small></div>'+
+    '<div class="periodBars">'+bars+'</div></div><small>'+trendFields[trendField][3]+' 点柱形看区间明细。</small></section>';
+}
+function diagnosisPanel(r,d){
+  const repeated=percent(d.repeats.length,d.questions.length);
+  const rows=d.weak.map((w,i)=>statsBtn('topic',
+    '<i>'+(i+1)+'</i><span>'+esc(w.label)+'<small>'+esc(w.subject===w.label?(w.items[0].kind==='node'?'导图自测':'错题重做'):w.subject)+'</small></span><small>不会 '+w.mist+' · 模糊 '+w.vague+'</small>'+icons('chevron-right',14),'weakRow',i)).join('');
+  return '<div class="reportPair diagnosticPair">'+trendPanel(d)+
+    '<section class="card topicRanking"><div class="row"><h2>薄弱知识点</h2><small>本'+r.range.unit+' · 按自评次数</small></div>'+
+    statsBtn('repeat','<span>重复出错率 <b>'+repeated+'</b></span><small>'+d.repeats.length+' / '+d.questions.length+' 题</small>'+icons('chevron-right',14),'repeatLink')+
+    '<div class="weakList">'+(rows||'<p class="empty">'+(d.last.attempts?'本期自评没有不会或模糊的记录。':'完成错题重做或导图自测后，这里会列出优先练习的知识点。')+'</p>')+'</div></section></div>'+
+    '<section class="card coaching"><div class="row"><h2>'+icons('flag',18)+'下周建议</h2>'+
+    (d.weak.length?statsBtn('suggest','预览下周计划'+icons('chevron-right',14),'outline'):btn('review-open','今日复习','outline'))+
+    '</div><ul>'+d.notes.map(line=>'<li>'+esc(line)+'</li>').join('')+'</ul></section>';
+}
+function practiceRows(items){
+  return items.map(item=>statsBtn(item.kind==='node'?'node':'question','<span>'+esc(item.title)+
+    '<small>'+esc(item.subject)+' · 不会 '+item.mist+' · 模糊 '+item.vague+' · 会 '+item.correct+'</small></span>'+
+    '<small>'+(item.kind==='node'?'导图':'重做')+'</small>'+icons('chevron-right',15),'weakRow',item.id)).join('');
+}
+function subjectMastery(d){
+  return '<div class="topicSubjects">'+d.bySubject.map(({subject,items,mastered},i)=>statsBtn('mastery',
+    '<span>'+esc(subject)+'</span><i><b style="width:'+percent(mastered,items.length)+'"></b></i><small>'+mastered+' / '+items.length+'</small><b>'+percent(mastered,items.length)+'</b>','',i)).join('')+'</div>';
+}
+function nextWeekPractice(d){
+  const cfg=planner.config(),reserved=planner.reserve();
+  const start=shift(monday(today()),7),days=Array.from({length:7},(_,i)=>shift(start,i)).filter(day=>!stageSchedule.rest(cfg,day));
+  const free=days.map(day=>({day,minutes:cfg.limit-totalMinutes(tasksOn(day))-(reserved[day]||0)}));
+  const existing=new Set(data.tasks.filter(t=>t.day>=today()&&!t.done).map(t=>t.resource));
+  const proposed=[];
+  for(const topic of d.weak){
+    if(proposed.length>=3)break;
+    const item=topic.items.find(i=>(i.mist||i.vague)&&!existing.has('drill:'+i.kind+':'+i.id)&&!existing.has(reviewId(i.kind,i.id)));
+    if(!item)continue;
+    const minutes=item.kind==='node'?10:15;
+    const slot=free.find(s=>s.minutes>=minutes);
+    if(!slot)continue;
+    const resource='drill:'+item.kind+':'+item.id;
+    existing.add(resource);
+    proposed.push({resource,day:slot.day,title:(item.kind==='node'?'回忆 · ':'重做 · ')+item.title.slice(0,100),minutes,subject:item.subject,done:false});
+    free.splice(free.indexOf(slot),1);
+  }
+  return proposed;
+}
+function previewNextWeek(d){
+  const items=nextWeekPractice(d);
+  if(!items.length)return reportDetail('下周计划','<p>优先练习的内容已有安排，或下周没有足够的空闲时段。请在学习计划中核对休息日和每日上限。</p>');
+  const start=shift(monday(today()),7);
+  dialog('下周巩固计划','<p>'+shortDate(start)+' 至 '+shortDate(shift(start,6))+'，每天最多新增一项，避开休息日并预留到期复习时间。按选中内容添加，不移动已有任务。</p>'+
+    items.map((t,i)=>'<label class="suggestRow"><input type="checkbox" name="suggestion" value="'+i+'" checked><span>'+esc(t.title)+
+      '<small>'+shortDate(t.day)+' 周'+days[weekday(t.day)]+' · '+esc(t.subject)+' · '+t.minutes+' 分钟</small></span></label>').join('')+
+    '<small role="status" id="suggestHint"></small>',(_,fd)=>{
+      const picks=fd.getAll('suggestion').map(i=>items[Number(i)]);
+      if(!picks.length){$('#suggestHint').textContent='请至少选择一项。';return false;}
+      if(localStorage.getItem(key)!==persisted){$('#suggestHint').textContent='另一窗口有更新，请刷新后重试。';return false;}
+      const previous=data.tasks;
+      data.tasks=[...previous,...picks.map(t=>({...t,id:id()}))];
+      if(!save()){data.tasks=previous;$('#suggestHint').textContent='保存失败，请检查本机存储空间。';return false;}
+      selected=picks[0].day;page=1;window.scrollTo(0,0);return 'persisted';
+    },'加入学习计划');
+}
+function diagnosisAction(action,val,r){
+  const d=diagnose(r);
+  if(action==='suggest')return previewNextWeek(d);
+  if(action==='repeat'){
+    const rows=practiceRows(d.repeats);
+    return reportDetail('重复出错率 · '+percent(d.repeats.length,d.questions.length),
+      '<p>本期重做的 '+d.questions.length+' 道错题中，有 '+d.repeats.length+' 道在本期自评「不会」，且在更早的日期也曾评为「不会」。同一天多次重做不算重复出错。只有最后一次记录的旧题可能低估这一比例。</p>'+
+      (rows||'<small>尚无符合条件的错题。</small>'));
+  }
+  if(action==='topic'){
+    const topic=d.weak[Number(val)];
+    return reportDetail(topic.label,'<p>按本期「不会」次数排序，次数相同优先考虑「模糊」更多的知识点。一道题可以关联多个知识点。</p>'+practiceRows(topic.items));
+  }
+  if(action==='mastery'){
+    const group=d.bySubject[Number(val)];
+    return reportDetail(group.subject+' · 当前掌握情况',group.items.map(n=>statsBtn('node','<span>'+esc(n.title)+'</span><small>'+levels[n.level]+'</small>'+icons('chevron-right',14),'weakRow',n.id)).join(''));
+  }
+  const p=d.periods[Number(val)];
+  const known=data.tasks.filter(t=>t.day>=p.start&&t.day<=p.cutoff&&t.done&&t.plannedMinutes);
+  return reportDetail(p.start+' 至 '+p.cutoff,
+    '<p>学习 '+timeText(p.minutes)+'，完成 '+p.done+' / '+p.planned+' 项。自评掌握 '+p.confident+' / '+p.attempts+' 次。用时达标 '+p.onTime+' / '+p.measured+' 项。</p>'+
+    '<small>当期未结束时，对比之前各期相同天数，较短的月份取到月末。未登记预计用时的历史任务不计入用时达标率。</small>'+
+    known.map(t=>statsBtn('task','<span>'+esc(t.title)+'<small>预计 '+t.plannedMinutes+' 分钟 · 实际 '+t.minutes+' 分钟</small></span>'+icons('chevron-right',15),'weakRow',t.id)).join(''));
+}
+function diagnosticDraft(r){
+  const d=diagnose(r);
+  const lines=['','学习诊断'];
+  for(const key of ['recall','pace','plan']){
+    const t=trendSummary(d,key);
+    if(d.last[t.total])lines.push(t.name+' '+t.value+'（'+t.delta+'）。');
+  }
+  if(d.questions.length)lines.push('重复出错率 '+percent(d.repeats.length,d.questions.length)+'，共 '+d.repeats.length+' / '+d.questions.length+' 题。');
+  if(d.weak.length)lines.push('建议重点复习'+d.weak.slice(0,3).map(w=>w.label.slice(0,40)).join('、')+'。');
+  lines.push('','下周建议',...d.notes);
+  return lines;
+}

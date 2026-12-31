@@ -331,6 +331,11 @@ function inferredResource(task){
 }
 function taskShortcut(task){
   const target=inferredResource(task);
+  if(target.startsWith('drill:')){
+    const node=target.startsWith('drill:node:'),key=target.slice(node?11:12);
+    const available=node?data.maps.some(m=>m.nodes.some(n=>n.id===key)):data.study.mistakes.some(q=>q.id===key&&!q.pending);
+    return available?iconBtn(node?'stats-node':'stats-question',node?'workflow':'notebook-tabs','打开巩固内容',key,'icon taskLink'):'';
+  }
   if(target.startsWith('review:'))return reviewShortcut(target);
   if(!target)return '';
   const c=chapters.find(ch=>ch.key===target);
@@ -342,6 +347,7 @@ function taskResources(task){
   const selected=inferredResource(task);
   const option=(k,t)=>'<option value="'+esc(k)+'" '+(selected===k?'selected':'')+'>'+esc(t)+'</option>';
   return '<label class="field">关联学习工具或章节<select name="resource">'+option('','不关联')+
+    (selected.startsWith('drill:')?option(selected,'巩固练习 · '+task.title):'')+
     (selected.startsWith('review:')?option(selected,'今日复习 · '+task.title):'')+
     toolsList.map(k=>option(k,modules[k][0])).join('')+
     Object.entries(courses).map(([k,t])=>'<optgroup label="'+esc(t)+'">'+chapters.filter(c=>c.course===k).map(c=>option(c.key,c.num+' · '+c.title)).join('')+'</optgroup>').join('')+'</select></label>';

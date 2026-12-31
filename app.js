@@ -209,9 +209,11 @@ function dialog(title,fields,submit,submitLabel='保存',remove) {
     for(const el of e.target.querySelectorAll('input[required],textarea[required]')){
       if(!el.value.trim()){el.focus();toast('请填写有效内容');return;}
     }
-    if(submit(Object.fromEntries(fd),fd)===false)return;
+    const outcome=submit(Object.fromEntries(fd),fd);
+    if(outcome===false)return;
     modal.close();
     if(editing)toast('已添加，点击「完成」保存布局');
+    else if(outcome==='persisted')toast('已加入学习计划');
     else save('已保存');
     render();
   };
@@ -263,11 +265,14 @@ function act(action,value) {
       const task=data.tasks.find(t=>t.id===value);
       if(task.done){
         task.done=false;
+        if(task.plannedMinutes)task.minutes=task.plannedMinutes;
+        delete task.plannedMinutes;
         const goal=data.planner?.goals.find(g=>g.id===task.stageId);
         if(goal&&!task.fixedDate)task.minutes=goal.minutes;
         save('已取消完成');break;
       }
       return dialog('完成任务','<p>'+esc(task.title)+'</p>'+field('minutes','实际用时（分钟）',task.minutes,'number')+field('body','复盘记录（可选）','','textarea',true),f=>{
+        task.plannedMinutes=task.minutes;
         task.done=true;
         task.minutes=Number(f.minutes);
         if(f.body.trim())data.notes.unshift({id:id(),day:task.day,body:f.body});

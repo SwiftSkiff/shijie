@@ -42,6 +42,7 @@ const studyArchive=(()=>{
         check(day(t.day)&&str(t.title)&&str(t.subject)&&positive(t.minutes)&&(t.resource===undefined||str(t.resource)));
         check(t.done===undefined||typeof t.done==='boolean');
         if(t.stageId!==undefined)check(identifier(t.stageId)&&positive(t.step)&&(t.fixedDate===undefined||typeof t.fixedDate==='boolean'));
+        if(t.plannedMinutes!==undefined)check(positive(t.plannedMinutes));
         if(t.missedDay!==undefined)check(day(t.missedDay));
       }
       for(const n of profile.notes)check(day(n.day)&&str(n.body));

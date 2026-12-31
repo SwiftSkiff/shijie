@@ -603,5 +603,5 @@ const planner=(()=>{
     }
     if(['rest','reflow','late','settings'].includes(type))options(type,value);
   }
-  return {screen,strip,dayInfo,action,meta,trackEdit,rollover};
+  return {screen,strip,dayInfo,action,meta,trackEdit,rollover,config,reserve};
 })();
