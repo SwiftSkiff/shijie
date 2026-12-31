@@ -47,6 +47,7 @@ const studyArchive=(()=>{
       for(const n of profile.notes)check(day(n.day)&&str(n.body));
     }
     if(kind==='study')return;
+    if(profile.savedTopics!==undefined)check(strings(profile.savedTopics)&&profile.savedTopics.every(s=>s.trim()&&s.length<=100));
     if(profile.planner!==undefined){
       const p=profile.planner;
       check(object(p)&&positive(p.limit)&&p.limit<=1440&&typeof p.auto==='boolean');

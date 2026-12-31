@@ -80,6 +80,7 @@ function sidebar(){
   const sample=store.mode==='demo';
   $('#sidebar').innerHTML=`
     <button type="button" class="brand" data-act="app-info" aria-label="拾阶 · 安装与离线">${deskMark}<span>拾阶</span></button>
+    ${knowledge.entry()}
     <nav>${nav.map(([icon,name],i)=>(i===0?'<small>学习空间</small>':i===4?'<small>个人成长</small>':'')+btn('nav',icons(icon,20)+'<span>'+name+'</span>',page===i?'active':'',i)).join('')}</nav>
     ${phoneNavigation()}
     <div class="studyNav">${studyNav()}</div><div class="bottom">
@@ -248,6 +249,7 @@ function editor(kind,value,defaults={}) {
 }
 function act(action,value) {
   switch(action){
+    case 'knowledge':return knowledge.open();
     case 'nav':page=Number(value);selected=today();window.scrollTo(0,0);if(page===1)planner.rollover();break;
     case 'next':selected=shift(selected,7);break;
     case 'prev':selected=shift(selected,-7);break;

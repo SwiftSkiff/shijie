@@ -221,7 +221,7 @@ const cloud=(()=>{
     if(store.mode!=='mine'||backupPrefs().guestCopied||!store.sync.revision||store.sync.dirty||conflict||busy)return false;
     try{
       const source=JSON.parse(localStorage.getItem('shijie-2028-v1'))?.mine;
-      return source&&!!(source.planner||source.tasks.length||source.notes.length||source.items.length||source.schools.length||
+      return source&&!!(source.savedTopics?.length||source.planner||source.tasks.length||source.notes.length||source.items.length||source.schools.length||
         source.study.mistakes.length||Object.keys(source.study.progress).length||Object.keys(source.study.annotations).length||
         Object.keys(source.study.customWords).length||source.maps.length>1||source.maps[0].nodes.length>5||
         source.desk.cards.some(c=>customKinds.includes(c.kind))||source.contact||source.name!=='同学');

@@ -1,4 +1,4 @@
-self.shellVersion="c205ca9769ce42dcb7";
+self.shellVersion="ff80320199925e75f4";
 self.shellFiles=[
   "index.html",
   "manifest.webmanifest",
@@ -43,7 +43,7 @@ self.shellFiles=[
   "cloud-peaks.webp"
 ];
 self.integrity={
-  "index.html": "sha256-7aESQXqDbtU+CD1X/FB+ehjpOiD2qjNbqavl+MNJePU=",
+  "index.html": "sha256-M1VvNhVkS453Jd+G26sZq4rHJMzGTnzw0OMCxVutz+w=",
   "manifest.webmanifest": "sha256-On8fUBEF6hnZr+OQxXkmp0xZY3oog7A+9qAEi9FyGZA=",
   "icon-192.png": "sha256-KEnN1ASUhBDEqd8vXOBnvSj2uWumj10HHA/QpeCTXwE=",
   "icon-180.png": "sha256-r0jEaYtEHZshDQoxo8xP6WCWB3aJFcARA7XOiVQbmzo=",
@@ -56,7 +56,7 @@ self.integrity={
   "analytics.css": "sha256-foq3fFIESEZ3Rc8FOk8BWrdLM7auFJC3v+3V31IfUZ0=",
   "backup.css": "sha256-J1v9MZcntJWaro3MqmLKHtnPmmP9hMoHBQftoKiGIWw=",
   "jade.css": "sha256-DFxDW9QQpmHxc7iLAeiPT5NwPp1cen5vyUM3Om+lX0I=",
-  "mobile.css": "sha256-x3uAgvcymuxFJlsFkMyh9vIJrJXEMt5kUCvHmIKeeJs=",
+  "mobile.css": "sha256-TzEs+9zYnryexLGd5We/mSi3R9aGDh5gC3ynN6S0pVo=",
   "cloud.css": "sha256-evHUV3Aj9My+34XcHsBvcZbPPYuKYs67Iy8VDZIFY4E=",
   "icons.js": "sha256-BPBwjyPMvH2rwc0Li4CSyTtjUVCwvLw22rrAm89S190=",
   "starter.js": "sha256-81bDfpq3vbaRP1fruL0PWk0RtL58242cbuQtwAikA9Q=",
@@ -67,20 +67,20 @@ self.integrity={
   "dictionary.js": "sha256-oTQ2Zm6nbFgdQ31tG+w5DY8mp0gNJZdx67WAur232ZA=",
   "word-import.js": "sha256-WIon/7GJyirI0nNPzOPN1MgDbzw7N7jhIstJTRR/aYo=",
   "chapters.js": "sha256-53Mry5F0GrxJKzpHiU2g4hf8HgxZKKWSIV/FLu2OGEU=",
-  "study.js": "sha256-mXElXsGAIX8siB+MAL2tnJ7/54NxjQ1MmkkNFQYobHA=",
-  "capture.js": "sha256-IHYTvtil24B04DOb3qsYuyhYURDE7QmbdKHe0HVahh8=",
+  "study.js": "sha256-EVtnx/8RZM0W0gtuPMWD4GEezUGN9ENqS/iN0aZLgZg=",
+  "capture.js": "sha256-Ih+5IpTNa/XAlr3dmCekysyulDZWP5ncul3NGdQ6P+Q=",
   "desk.js": "sha256-Of/IEGnq94ybzzHQys/rY8JMhBBJsEu9G4Mmp0TF6mw=",
   "mindmap.js": "sha256-LtUM1uBApUNUoakqZHRyP8ZvZUBVoNQujkpQnY6z6zs=",
   "review.js": "sha256-BliDmhD+bQtwK4QUNRF4lPeCcrGjDEg1boRadAH23dE=",
   "analytics.js": "sha256-3/VPvePopCiIhhrHuiUZkhQS8iPXAB/L3nMNAdQmotI=",
-  "archive.js": "sha256-SiqHCs07s85G4DYd4pIp5wxLwGu5bjbuXMNIU3TKU08=",
+  "archive.js": "sha256-jLu8jPG2XQRqPh038arqF+JWQJGhSjTLVbvn6HEk9No=",
   "backup.js": "sha256-BYCcyMQYq9239WAxdqVZKc/uUEOE/+cR2xE4DrHqpo4=",
   "pwa.js": "sha256-fxstZ23k/N3XgM+CvuaXrFKMxFuXI/dXGeaI4bBuj8Q=",
   "vendor/supabase.js": "sha256-TsO36HseQcOxHmL/OloGa7jzXMGKnwbql+A+1YlSt4I=",
   "cloud-config.js": "sha256-Evl7WGfjNGNx5LKYYOK+p68jhJyRrLpwmYIEWYw/q88=",
-  "sync-merge.js": "sha256-ihxnUQc9Zfx4kJ1yniX4FISZigx9ib/UsJEd0Q47T3w=",
-  "cloud.js": "sha256-sM0L35M3ZEEIf6K3AoiFi6xQPKdQTODFx58usC1Gpv4=",
-  "app.js": "sha256-E90GKUivcpHncuMBVfxhnPWRUsJPr9AgTx+u8m+PQzI=",
+  "sync-merge.js": "sha256-qsLQ8hOHG7y60HpPvIcNfv9lMAcKtWMK0WIwtv8W6hc=",
+  "cloud.js": "sha256-eACp3Ptd66le+sNpCooX12SnYSlQ9HRU2/e6nNGRHF8=",
+  "app.js": "sha256-B1dPjbdzkKfQbF4cFsfXiINet/x+UGXdrdltrulg8lY=",
   "icon-512.png": "sha256-1zR7/kU1ZFmVXjyll5ivCvKhsa0MQNOa73aMxyTOGw8=",
   "icon-maskable.png": "sha256-wD9eauaut+HePJgkv551OraqJRw5tJotROvlZkhM0oY=",
   "cloud-peaks.webp": "sha256-HC6IktRDmls+0Xmp14aW24FG+xWmdZaXrmVmyE03Xwk=",

@@ -446,3 +446,275 @@ const notebook=(()=>{
   });
   return {reset,filtered,row,count,toggle,toolbar,clear:()=>selected.clear()};
 })();
+
+// Personal knowledge library. The in-memory search index lives only while the dialog is open.
+const knowledge=(()=>{
+  const box=document.querySelector('#knowledge');
+  const sources={
+    map:['导图','workflow'],error:['错题','notebook-tabs'],chapter:['笔记','book-open-text'],
+    task:['计划','calendar-days'],note:['复盘','notebook-pen'],desk:['工作台','sticky-note']
+  };
+  const entry=()=>btn('knowledge',icons('search',18)+'<span>搜索知识库</span><kbd>'+(navigator.platform?.includes('Mac')?'⌘ K':'Ctrl K')+'</kbd>','findEntry','','全局搜索与知识库');
+  const clean=v=>String(v??'').replace(/\s+/g,' ').trim();
+  const lowerCase=v=>v.replace(/[！-～]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).toLowerCase();
+  const fold=v=>lowerCase(clean(v));
+  const chips=()=>data.savedTopics||[];
+  const aliases=s=>is408(s)?'408 '+({'计算机组成原理':'计组','计算机网络':'计网','操作系统':'OS','数据结构':'数据结构'}[s]||''):'';
+  const limit=40;
+  let records=[],matches=[],scope='all',cursor=-1,shown=limit,terms=[],suggestions=[];
+  let input,list,filter,favorite,searchTimer;
+  const chapterText=new Map();
+  function catalog(){
+    records=[];
+    const tags=new Map(),linked=new Map();
+    const tag=v=>{
+      const name=clean(v);
+      if(name.length>1&&name.length<=24)tags.set(name,(tags.get(name)||0)+1);
+    };
+    function add(type,heading,meta,body,open,extra='',hidden='',chapter=null){
+      const title=clean(heading),details=clean(meta),prefix=clean(body);
+      const text=chapter?(prefix?prefix+' ':'')+chapter.text:prefix;
+      const keys=[fold(title),fold(details),chapter?(prefix?fold(prefix)+' ':'')+chapter.key:fold(text),fold(extra),fold(hidden)];
+      records.push({type,title,details,text,open,keys});
+    }
+    for(const book of data.maps){
+      const root=book.nodes[0],nodes=new Map(book.nodes.map(n=>[n.id,n]));
+      for(const n of book.nodes){
+        const parent=nodes.get(n.parent);
+        const path=[root.title,parent&&parent!==root?parent.title:''].filter(Boolean).join(' / ');
+        if(n.parent)tag(n.title);
+        for(const qid of n.links){
+          if(!linked.has(qid))linked.set(qid,[]);
+          linked.get(qid).push(n.title);
+        }
+        add('map',n.title,path+' · '+levels[n.level],[n.cue,n.note].filter(Boolean).join(' · '),()=>openMap(n.id));
+      }
+    }
+    for(const q of data.study.mistakes){
+      q.knowledgePoints.forEach(tag);
+      const labels=[q.subject,...q.knowledgePoints,...(linked.get(q.id)||[])].filter(Boolean);
+      const status=q.pending?'待整理':'重做';
+      const meta=[...new Set(labels),status].join(' · ');
+      add('error',q.question||'图片题',meta,[q.source,q.errorReason].filter(Boolean).join(' · '),
+        ()=>q.pending?collectMistake(q.id,true):startRound('errors',q.id),
+        [q.difficulty,aliases(q.subject)].join(' '),[q.correctAnswer,q.wrongAnswer,q.lastAttempt,q.explanation].join(' '));
+    }
+    const goals=new Map((data.planner?.goals||[]).map(g=>[g.id,g.title]));
+    for(const g of data.planner?.goals||[]){
+      add('task',g.title,'阶段目标 · '+g.subject,g.start+' 至 '+g.end,()=>planner.action('edit',g.id),aliases(g.subject));
+    }
+    for(const t of data.tasks){
+      add('task',t.title,t.day+' · '+t.subject+' · '+(t.done?'已完成':'未完成'),goals.get(t.stageId),()=>editor('task',t.id),aliases(t.subject));
+    }
+    for(const n of data.notes){
+      const [first,...remaining]=n.body.trim().split('\n');
+      add('note',first||'学习复盘',n.day,remaining.join(' '),()=>editor('note',n.id));
+    }
+    for(const card of data.desk.cards){
+      if(customKinds.includes(card.kind))add('desk',card.title,modules[card.kind][0],card.body,()=>configure(card,false));
+    }
+    for(const c of chapters){
+      if(!chapterText.has(c.key)){
+        const text=c.body.replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/^[#> -]+/gm,'').replace(/[*`|]/g,' ');
+        chapterText.set(c.key,{text:clean(text),key:fold(text)});
+      }
+      const annotation=data.study.annotations[c.key]||'';
+      const label=courses[c.course]+' · 第 '+c.num+' 章'+(annotation?' · 已批注':'');
+      const alias={co:'408 计组',net:'408 计网',dm:'离散',spark:'Spark'}[c.course];
+      add('chapter',c.title,label,annotation,()=>locate(c,annotation),alias,'',chapterText.get(c.key));
+    }
+    suggestions=[...tags.keys()].sort((a,b)=>tags.get(b)-tags.get(a)).slice(0,8);
+  }
+  function locate(c,annotation){
+    readChapter(c.key);
+    if(!terms.length)return;
+    const note=$('#annotation'),normalized=fold(annotation);
+    const term=terms.find(v=>normalized.includes(v));
+    if(term){
+      const start=lowerCase(annotation).indexOf(term);
+      note.focus({preventScroll:true});
+      if(start!==-1)note.setSelectionRange(start,start+term.length);
+      note.scrollIntoView({block:'center'});return;
+    }
+    const walker=document.createTreeWalker(studyPanel.querySelector('.markdown'),NodeFilter.SHOW_TEXT);
+    let node;
+    while((node=walker.nextNode())){
+      const lower=lowerCase(node.data);
+      const match=terms.find(v=>lower.includes(v));
+      if(!match)continue;
+      const part=node.splitText(lower.indexOf(match));
+      part.splitText(match.length);
+      const mark=document.createElement('mark');mark.className='foundTerm';
+      part.replaceWith(mark);mark.append(part);
+      mark.scrollIntoView({block:'center'});return;
+    }
+  }
+  // Only matched, escaped fragments are inserted as markup. Never interpret a query as a regex.
+  function excerpt(raw,max,text){
+    if(!raw)return '';
+    const positions=terms.map(t=>text.indexOf(t)).filter(i=>i>=0);
+    const pos=positions.length?Math.min(...positions):0;
+    const from=Math.max(0,Math.min(pos-Math.floor(max/4),raw.length-max));
+    const sample=raw.slice(from,from+Math.max(max,pos-from+(terms[0]?.length||0))),lower=lowerCase(sample);
+    let html=from?'…':'';
+    for(let i=0;i<sample.length;){
+      const token=terms.find(t=>lower.startsWith(t,i));
+      if(token){html+='<mark>'+esc(sample.slice(i,i+token.length))+'</mark>';i+=token.length;}
+      else html+=esc(sample[i++]);
+    }
+    return html+(from+sample.length<raw.length?'…':'');
+  }
+  function score(row){
+    let value=0;
+    for(const term of terms){
+      const [title,detail,body,extra,hidden]=row.keys;
+      if(title===term)value+=100;
+      else if(title.startsWith(term))value+=65;
+      else if(title.includes(term))value+=48;
+      else if(detail.includes(term))value+=32;
+      else if(extra.includes(term))value+=22;
+      else if(body.includes(term))value+=18;
+      else if(hidden.includes(term))value+=10;
+      else return -1;
+    }
+    return value;
+  }
+  function result(row,i){
+    const [name,icon]=sources[row.type];
+    const secret=terms.some(t=>row.keys[4].includes(t)&&!row.keys.slice(0,4).some(v=>v.includes(t)));
+    const snippet=secret?'匹配答案或解析，打开后可查看':row.text;
+    return '<button type="button" class="kbRow" data-result="'+i+'" id="kbRow'+i+'" role="option" aria-selected="'+(cursor===i)+'">'+
+      '<i class="kbIcon kb-'+row.type+'">'+icons(icon,19)+'</i><span class="kbCopy"><small>'+name+' · '+excerpt(row.details,74,row.keys[1])+'</small>'+
+      '<strong>'+excerpt(row.title,84,row.keys[0])+'</strong>'+(snippet?'<span>'+excerpt(snippet,105,secret?fold(snippet):row.keys[2])+'</span>':'')+'</span>'+icons('chevron-right',15)+'</button>';
+  }
+  function draw(reset=true){
+    const raw=clean(input.value);
+    terms=[...new Set(fold(raw).split(' ').filter(Boolean))].sort((a,b)=>b.length-a.length);
+    const counts={all:0};
+    const hits=[];
+    for(const row of records){
+      const rank=score(row);
+      if(rank<0)continue;
+      counts[row.type]=(counts[row.type]||0)+1;counts.all++;
+      if(scope==='all'||row.type===scope)hits.push({row,rank});
+    }
+    matches=hits.sort((a,b)=>b.rank-a.rank).map(h=>h.row);
+    const x=filter.scrollLeft;
+    filter.innerHTML=['all',...Object.keys(sources)].map(key=>
+      '<button type="button" data-scope="'+key+'" aria-pressed="'+(scope===key)+'">'+(key==='all'?'全部':sources[key][0])+'<small>'+(counts[key]||0)+'</small></button>').join('');
+    filter.scrollLeft=x;
+    const saved=chips().some(t=>fold(t)===fold(raw));
+    favorite.hidden=!raw;
+    favorite.setAttribute('aria-pressed',String(saved));
+    favorite.innerHTML=icons('bookmark',16)+(saved?'已收藏':'收藏专题');
+    $('#kbClear').hidden=!raw;
+    if(reset){cursor=-1;shown=limit;list.scrollTop=0;}
+    cursor=Math.min(cursor,matches.length-1);
+    const browse=!raw&&scope==='all';
+    const topics=chips();
+    const recommendations=suggestions.filter(s=>!topics.includes(s));
+    const group=(name,items)=>items.length?'<section class="kbTopics"><h3>'+name+'</h3><div>'+items.map(s=>'<button type="button" data-topic="'+esc(s)+'">'+esc(s)+'</button>').join('')+'</div></section>':'';
+    const intro=browse?group('收藏专题',topics)+group('从知识点开始',recommendations):'';
+    const top=list.scrollTop;
+    list.innerHTML=intro+(matches.length?
+      '<h3>'+(browse?'全部资料':matches.length+' 条匹配')+'</h3>'+matches.slice(0,shown).map(result).join('')+
+      (matches.length>shown?'<button type="button" id="kbMore">再看 '+Math.min(limit,matches.length-shown)+' 条</button>':''):
+      '<div class="kbEmpty">'+icons('search',26)+'<b>没有匹配的资料</b><p>'+(counts.all?'其他分类有 '+counts.all+' 条结果。':'试试减少关键词，或检查图片文字是否已识别并保存。')+'</p>'+
+      (scope!=='all'?'<button type="button" class="outline" data-scope="all">查看全部分类</button>':'')+'</div>');
+    list.scrollTop=top;
+    $('#kbCount').textContent=matches.length+' 条结果';
+    list.dataset.query=raw;
+    focusResult(cursor,false);
+  }
+  function focusResult(index,scroll=true){
+    list.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');
+    cursor=index;
+    const row=list.querySelector('[data-result="'+index+'"]');
+    if(!row){input.removeAttribute('aria-activedescendant');return;}
+    input.setAttribute('aria-activedescendant',row.id);
+    row.setAttribute('aria-selected','true');
+    if(scroll)row.scrollIntoView({block:'nearest'});
+  }
+  function search(){
+    clearTimeout(searchTimer);searchTimer=null;draw();
+  }
+  function choose(index){
+    if(!matches[index])return;
+    focusResult(index,false);
+    matches[index].open();
+  }
+  function open(){
+    if(editing){toast('请先完成工作台布局编辑');return;}
+    if(document.querySelector('dialog[open]'))return;
+    box.innerHTML='<div class="kbHead"><div class="row"><h2>'+icons('book-marked',20)+'知识库</h2><small>'+(store.mode==='demo'?'示例模式':'个人模式')+'</small>'+
+      '<button type="button" id="kbNote">'+icons('plus',15)+'写复盘</button><button type="button" id="kbClose" class="icon" aria-label="关闭搜索">'+icons('x')+'</button></div>'+
+      '<div class="kbQuery">'+icons('search',20)+'<input id="kbInput" role="combobox" aria-autocomplete="list" aria-controls="kbList" aria-expanded="true" aria-label="搜索全部学习资料" placeholder="搜索知识点、错题、计划或复盘" autocomplete="off" maxlength="100">'+
+      '<button type="button" id="kbClear" aria-label="清空搜索">'+icons('x',16)+'</button><button type="button" id="kbSave"></button></div>'+
+      '<div class="kbFilter" aria-label="资料类型"></div></div>'+
+      '<div id="kbList" role="listbox" aria-label="搜索结果"></div><div class="kbFoot"><span id="kbCount" role="status"></span><small>空格组合关键词</small><span>↑ ↓ 选择　Enter 打开　Esc 返回</span></div>';
+    input=$('#kbInput');filter=box.querySelector('.kbFilter');list=$('#kbList');favorite=$('#kbSave');scope='all';
+    catalog();draw();box.showModal();input.focus();
+    input.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(search,70);};
+    input.onkeydown=e=>{
+      if(e.isComposing||!['ArrowDown','ArrowUp','Enter'].includes(e.key))return;
+      e.preventDefault();
+      if(searchTimer)search();
+      if(!matches.length)return;
+      if(e.key==='Enter'){choose(Math.max(0,cursor));return;}
+      const next=Math.max(0,Math.min(matches.length-1,cursor+(e.key==='ArrowDown'?1:-1)));
+      if(next>=shown){shown+=limit;draw(false);}
+      focusResult(next);
+    };
+    $('#kbNote').onclick=()=>{
+      const topic=clean(input.value);
+      editor('note','',{day:today(),body:topic?topic+'\n':''});
+      const area=modal.querySelector('textarea');
+      area.focus();area.setSelectionRange(area.value.length,area.value.length);
+    };
+    $('#kbClose').onclick=()=>box.close();
+    $('#kbClear').onclick=()=>{input.value='';search();input.focus();};
+    favorite.onclick=()=>{
+      const topic=clean(input.value);
+      if(!topic)return;
+      const old=data.savedTopics,has=chips().some(t=>fold(t)===fold(topic));
+      data.savedTopics=has?chips().filter(t=>fold(t)!==fold(topic)):[topic,...chips()];
+      if(!save()){
+        if(old)data.savedTopics=old;else delete data.savedTopics;
+        $('#kbCount').textContent='收藏未保存，请检查存储空间';return;
+      }
+      search();
+      $('#kbCount').textContent=has?'已取消收藏':'已收藏，新增资料会自动匹配';
+    };
+  }
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('button');
+    if(!b)return;
+    if(b.dataset.topic){input.value=b.dataset.topic;scope='all';search();input.focus();return;}
+    if(b.dataset.scope){
+      scope=b.dataset.scope;search();
+      filter.querySelector('[aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
+      return;
+    }
+    if(b.dataset.result!==undefined){if(searchTimer){search();return;}choose(Number(b.dataset.result));}
+    if(b.id==='kbMore'){shown+=limit;draw(false);}
+  });
+  box.addEventListener('close',()=>{
+    if(box.open)return;
+    clearTimeout(searchTimer);searchTimer=null;
+    records=[];matches=[];suggestions=[];terms=[];
+    input=list=filter=favorite=null;box.replaceChildren();
+  });
+  document.addEventListener('close',e=>{
+    if(box.open&&e.target!==box&&!document.querySelector('dialog[open]:not(#knowledge)')){
+      catalog();draw(false);
+    }
+  },true);
+  document.addEventListener('keydown',e=>{
+    if(e.isComposing||!(e.ctrlKey||e.metaKey)||e.altKey||e.key.toLowerCase()!=='k')return;
+    if(document.querySelector('dialog[open]:not(#knowledge)')||!data)return;
+    e.preventDefault();
+    if(!box.open)open();
+    else{input.focus();input.select();}
+  });
+  return {entry,open};
+})();

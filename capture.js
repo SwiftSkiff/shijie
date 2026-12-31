@@ -511,7 +511,7 @@ capturePanel.addEventListener('click',e=>{
   updateStrip();
 });
 function receiveImages(event,source){
-  if(!source||document.querySelector('#stagePanel[open]')||viewer.open||modal.open||backupPanel.open||appPanel.open||cloudPanel.open||editing)return;
+  if(!source||(!capturePanel.open&&document.querySelector('#stagePanel[open],#knowledge[open]'))||viewer.open||modal.open||backupPanel.open||appPanel.open||cloudPanel.open||editing)return;
   const images=[...source.files].filter(file=>file.type.startsWith('image/'));
   if(!images.length)return;
   const canCollect=studyPanel.open?activeTool==='errors'&&$('#studySearch'):page===0;

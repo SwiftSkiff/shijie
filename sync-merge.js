@@ -24,6 +24,7 @@ const spaceMerge=(()=>{
     function merge(a,b,c,key,label){
       if(equal(b,c)||equal(c,a))return b;
       if(equal(b,a))return c;
+      if(key==='savedTopics'&&a===undefined)a=[];
       if(Array.isArray(b)&&Array.isArray(c)&&Array.isArray(a)){
         if(rows.has(key)){
           const index=list=>new Map(list.map(o=>[o.id,o]));
@@ -34,7 +35,7 @@ const spaceMerge=(()=>{
             return merge(prior.get(id),left.get(id),right.get(id),'item',title[key]+' · '+preview(item).slice(0,30));
           }).filter(Boolean);
         }
-        if(key==='finished'||key==='links'){
+        if(key==='finished'||key==='links'||key==='savedTopics'){
           return [...new Set([...b,...c])].filter(v=>!a.includes(v)||(b.includes(v)&&c.includes(v)));
         }
       }
