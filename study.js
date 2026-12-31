@@ -516,7 +516,7 @@ const knowledge=(()=>{
       const [first,...remaining]=n.body.trim().split('\n');
       add('note',first||'学习复盘',n.day,remaining.join(' '),()=>editor('note',n.id));
     }
-    for(const card of data.desk.cards){
+    for(const card of allCards(data.desk)){
       if(customKinds.includes(card.kind))add('desk',card.title,modules[card.kind][0],card.body,()=>configure(card,false));
     }
     for(const c of chapters){

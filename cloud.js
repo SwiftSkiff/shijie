@@ -224,7 +224,7 @@ const cloud=(()=>{
       return source&&!!(source.savedTopics?.length||source.planner||source.tasks.length||source.notes.length||source.items.length||source.schools.length||
         source.study.mistakes.length||Object.keys(source.study.progress).length||Object.keys(source.study.annotations).length||
         Object.keys(source.study.customWords).length||source.maps.length>1||source.maps[0].nodes.length>5||
-        source.desk.cards.some(c=>customKinds.includes(c.kind))||source.contact||source.name!=='同学');
+        source.phoneDesk||allCards(source.desk).some(c=>customKinds.includes(c.kind))||source.contact||source.name!=='同学');
     }catch{return false;}
   }
   function conflictBody(){

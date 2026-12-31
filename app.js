@@ -100,7 +100,7 @@ function header() {
   const [action,title]=actions[page];
   return `<header><div><h1>${page?nav[page][1]:greeting+'，'+esc(data.name)+guideStar}</h1>
   <div class="sub">${page?['','按阶段安排学习，完成后记录实际用时','按任务日期统计，学习时长取自完成时登记的用时','按学院和专业比较，报名前核对当年招生目录','整理项目、获奖和实践经历，勾选后加入简历','根据勾选的经历生成，可编辑个人信息'][page]:today().slice(0,4)+'年'+shortDate(today())+'　星期'+days[weekday(today())]}</div></div>
-  <div class="actions">${page===0?btn('custom',icons('sliders-horizontal',17)+'<span>编辑布局</span>','outline','','编辑布局'):''}
+  <div class="actions">${page===0?iconBtn('desk-look','sun','工作台外观','','outline lookButton')+btn('custom',icons('sliders-horizontal',17)+'<span>编辑布局</span>','outline','','编辑布局'):''}
   ${page===1?btn('review-open',icons('rotate-ccw',16)+'今日复习','outline'):''}
   ${page===5?btn('settings',icons('pencil',16)+'个人信息','outline'):''}
   ${btn(action,icons(page===5?'printer':'plus',19)+title,'primary')}</div></header>`;
@@ -173,12 +173,14 @@ function resume(){
 }
 function render(){
   destroyDesk();
+  deskLook.refresh();
   sidebar();
   $('#app').innerHTML=header()+[home,planner.screen,summary,schools,archive,resume][page]();
   if(page===0&&!editing&&backupDue())$('#app header').insertAdjacentHTML('afterend',
     '<div class="backupPrompt">'+btn('backup',icons('database',16)+'已到备份时间，打开数据管理'+icons('chevron-right',15))+'</div>');
   if($('#quick'))$('#quick textarea').value=drafts[store.mode]||'';
   if(page===0)mountDesk();
+  focusClock.refresh();
 }
 const modal=$('#modal');
 // 科目用胶囊按钮选择：手机上不再弹出占满屏幕的系统下拉框。

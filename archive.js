@@ -124,6 +124,25 @@ const studyArchive=(()=>{
       if(c.kind==='list')check(Array.isArray(c.checked)&&c.checked.every(Number.isSafeInteger));
       if(c.kind==='link')check(/^https?:\/\//i.test(c.body));
     }
+    function layout(refs,phone){
+      unique(refs);
+      for(const r of refs){
+        check(positive(r.h));
+        if(!phone){
+          check(positive(r.w)&&r.w<=12);
+          for(const k of ['x','y'])check(Number.isSafeInteger(r[k])&&r[k]>=0);
+        }
+      }
+    }
+    if(profile.phoneDesk!==undefined)layout(profile.phoneDesk,true);
+    for(const k of ['deskTemplates','phoneTemplates']){
+      if(profile[k]===undefined)continue;
+      unique(profile[k]);
+      for(const t of profile[k]){
+        check(str(t.name)&&t.name.trim()&&t.name.length<=24);
+        layout(t.cards,k==='phoneTemplates');
+      }
+    }
     check(object(profile.review)&&positive(profile.review.minutes)&&strings(profile.review.order));
   }
   async function digest(bytes){
