@@ -69,6 +69,10 @@ const studyArchive=(()=>{
       checkPractice(q);
       for(const p of q.photos||[]){
         check(identifier(p.key)&&!keys.has(p.key)&&['answer','question'].includes(p.role));
+        if(p.mask!==undefined){
+          const {x,y,w,h}=p.mask||{};
+          check(p.role==='question'&&[x,y,w,h].every(Number.isFinite)&&x>=0&&y>=0&&w>0&&h>0&&x+w<=1.000001&&y+h<=1.000001,'答案遮挡范围有误');
+        }
         keys.add(p.key);
       }
     }
